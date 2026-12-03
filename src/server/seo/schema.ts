@@ -8,7 +8,8 @@ export function buildStructuredData(input: RouteSeoInput): JsonLdNode[] {
     name: "Геннадий Коротков", url: `${SITE_ORIGIN}/` };
   const nodes: JsonLdNode[] = [
     { "@context": "https://schema.org", "@type": "Organization", ...organization,
-      name: "KorDevTeam", url: `${SITE_ORIGIN}/`, email: "team@korotkov.dev", logo: `${SITE_ORIGIN}/opengraphlogo.jpeg` },
+      name: "KorDevTeam", url: `${SITE_ORIGIN}/`, email: "team@korotkov.dev", logo: `${SITE_ORIGIN}/opengraphlogo.jpeg`,
+      sameAs: ["https://yandex.ru/maps/org/kordev_team/95566348708/"] },
     { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`,
       name: "KorDevTeam", url: `${SITE_ORIGIN}/`, inLanguage: "ru-RU", publisher: organization },
     { "@context": "https://schema.org", "@type": input.kind === "article" ? "BlogPosting" : "WebPage",
