@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Expand, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -7,12 +7,13 @@ import { CtaLink } from "../components/public/CtaLink";
 import { publishedReviews, recentReviews, type ClientReview, type ReviewImage } from "../data/clientReviews";
 
 function Screenshot({ image, title }: { image: ReviewImage; title: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <a href={image.src} target="_blank" rel="noopener noreferrer"
           aria-label={`Увеличить скриншот: ${title}`}
-          onClick={event => event.preventDefault()}
+          onClick={event => { event.preventDefault(); setOpen(true); }}
           className="group relative block rounded-2xl border border-[color:color-mix(in_srgb,var(--public-ink)_12%,transparent)] bg-[var(--public-surface)] p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-blue)]">
           <img src={image.src} width={image.width} height={image.height} alt={image.alt}
             loading="lazy" decoding="async" className="mx-auto h-auto max-h-72 max-w-full rounded-lg object-contain" />

@@ -9,6 +9,7 @@ export const expectedStaticDates = {
   "/blog/": "2026-09-12T04:08:04.000Z",
   "/services/": "2026-09-12T04:31:38.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
+  "/reviews/": "2026-12-04T17:30:37.000Z",
   "/journal/": "2026-09-11T19:08:36.000Z",
   "/journal/issue-0/": "2026-09-11T19:08:36.000Z",
   "/video/": "2026-09-11T19:08:36.000Z",
@@ -23,7 +24,7 @@ test("static sitemap inventory covers every authored indexable route with its ac
   const $ = load(buildPagesSitemap([]), { xml: true });
   const actual = Object.fromEntries($("url").toArray().map(node => [new URL($(node).find("loc").text()).pathname, $(node).find("lastmod").text()]));
   assert.deepEqual(actual, expectedStaticDates);
-  assert.equal($("url").length, 12);
+  assert.equal($("url").length, 13);
 });
 
 test("each child sitemap accepts 50000 unique URLs and refuses overflow rather than emitting invalid XML", () => {
@@ -32,7 +33,7 @@ test("each child sitemap accepts 50000 unique URLs and refuses overflow rather t
   const articles = Array.from({ length: 50_000 }, (_, index) => ({ ...entry, slug: `article-${index}` }));
   assert.equal(load(buildBlogSitemap(articles), { xml: true })("url").length, 50_000);
   assert.throws(() => buildBlogSitemap([...articles, { ...entry, slug: "overflow" }]), /sitemap_url_limit_exceeded/);
-  const pages = articles.slice(0, 50_000 - 12).map(record => ({ ...record, kind: "page" as const }));
+  const pages = articles.slice(0, 50_000 - 13).map(record => ({ ...record, kind: "page" as const }));
   assert.equal(load(buildPagesSitemap(pages), { xml: true })("url").length, 50_000);
   assert.throws(() => buildPagesSitemap([...pages, { ...entry, kind: "page", slug: "overflow" }]), /sitemap_url_limit_exceeded/);
 });

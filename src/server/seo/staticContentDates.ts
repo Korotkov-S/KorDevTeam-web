@@ -10,12 +10,15 @@
  * Catalog/legal pages first authored in src/routes/catalog.tsx and legal.tsx:
  * d60b7d19c5fa2cccf315090e29d46d7e15056442 (2026-09-12T07:31:38+03:00).
  * Adding existing pages to the sitemap does not change their content dates.
+ * Reviews: d700ee64379a8b6a1dcdc98374636cb862cbba70, first authored
+ * 2026-12-04T17:30:37Z (source content date, not an individual review date).
  */
 export const staticContentDates: Readonly<Record<string, string>> = {
   "/": "2026-09-12T04:08:04.000Z",
   "/blog/": "2026-09-12T04:08:04.000Z",
   "/services/": "2026-09-12T04:31:38.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
+  "/reviews/": "2026-12-04T17:30:37.000Z",
   "/journal/": "2026-09-11T19:08:36.000Z",
   "/journal/issue-0/": "2026-09-11T19:08:36.000Z",
   "/video/": "2026-09-11T19:08:36.000Z",
