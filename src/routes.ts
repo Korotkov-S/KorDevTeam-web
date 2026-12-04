@@ -47,6 +47,7 @@ export default [
   ]),
   route("services/", "routes/catalog.tsx", { id: "services" }),
   route("cases/", "routes/catalog.tsx", { id: "cases" }),
+  route("reviews/", "routes/reviews.tsx"),
   route("services/:slug/", "routes/content-page.tsx", { id: "service-detail" }),
   route("requisites/", "routes/legal.tsx", { id: "requisites" }),
   route("privacy/", "routes/legal.tsx", { id: "privacy" }),

@@ -46,7 +46,7 @@ test("published pages preserve SEO and meaningful visible HTML through hydration
     "/services/integrations/",
     "/services/ai-automation/",
   ];
-  for (const pathname of ["/", "/services/", ...serviceDetailPaths, "/blog/", "/blog/business-automation/", "/cases/", "/cases/alliance-stroy-garant/", "/video/", "/journal/", "/journal/issue-0/", "/under-metup/video-1/", "/requisites/", "/privacy/"]) {
+  for (const pathname of ["/", "/services/", ...serviceDetailPaths, "/blog/", "/blog/business-automation/", "/cases/", "/cases/alliance-stroy-garant/", "/reviews/", "/video/", "/journal/", "/journal/issue-0/", "/under-metup/video-1/", "/requisites/", "/privacy/"]) {
     await t.test(pathname, async () => {
       const response = await fetch(`${runtime.origin}${pathname}`);
       assert.equal(response.status, 200);
