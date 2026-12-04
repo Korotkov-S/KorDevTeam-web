@@ -14,7 +14,7 @@ to add an existing route to the sitemap.
 
 | Canonical path | Content purpose | Checked-in lastmod (UTC) | Content commit |
 | --- | --- | --- | --- |
-| `/` | Team, services, project and article summaries | `2026-09-12T04:08:04.000Z` | `089c33c` |
+| `/` | Team, services, client reviews, project and article summaries | `2026-12-04T19:26:15.000Z` | `d65dd2c` |
 | `/blog/` | Article catalog | `2026-09-12T04:08:04.000Z` | `089c33c` |
 | `/services/` | Service catalog and contact CTA | `2026-09-12T04:31:38.000Z` | `d60b7d1` |
 | `/cases/` | Published project catalog | `2026-09-12T04:31:38.000Z` | `d60b7d1` |
