@@ -44,6 +44,8 @@ test("built reviews page keeps styles, fits mobile and desktop, and opens access
       if (screenshotDirectory) await page.screenshot({ path: path.join(screenshotDirectory, `review-dialog-${width}.png`) });
       await page.keyboard.press("Escape");
       await page.waitForSelector('[role="dialog"]', { hidden: true });
+      // Radix restores focus in its deferred close cleanup after the portal disappears.
+      await page.waitForFunction(() => document.activeElement?.getAttribute("href") === "/reviews/feedback.webp", { timeout: 5_000 });
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "/reviews/feedback.webp");
       await context.close();
     });
