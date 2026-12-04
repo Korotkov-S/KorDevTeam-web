@@ -1,6 +1,7 @@
 import React from "react";
 import { HomeHero } from "../components/home/HomeHero";
 import { ProofStrip } from "../components/home/ProofStrip";
+import { HomeReviews } from "../components/home/HomeReviews";
 import { ProductFeature } from "../components/home/ProductFeature";
 import { ProcessSteps } from "../components/home/ProcessSteps";
 import { HomeCaseMosaic } from "../components/home/HomeCaseMosaic";
@@ -18,6 +19,7 @@ export function HomePage({ services = [], projects = [], posts = [] }: {
   return <>
     <HomeHero />
     <ProofStrip />
+    <HomeReviews />
     {projects.length > 0 && <Section id="cases">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeading eyebrow="Практика" title="Задачи бизнеса. Работающие решения." description="Веб-сервисы, приложения и интеграции — от задачи до реализации." />

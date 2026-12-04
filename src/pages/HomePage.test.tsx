@@ -26,7 +26,7 @@ test("home renders the editorial commercial sequence without unverified metrics"
   render(<MemoryRouter><HomePage services={services} projects={projects} posts={posts} /></MemoryRouter>);
   assert.equal(screen.getAllByRole("heading", { level: 1 }).length, 1);
   assert.ok(screen.getByRole("heading", { level: 1, name: "Ваш отдел разработки на аутсорсе" }));
-  assert.deepEqual([...document.querySelectorAll("section[id]")].map(node => node.id), ["home-hero", "task-paths", "proof", "cases", "services", "krasotula", "process", "insights", "contact"]);
+  assert.deepEqual([...document.querySelectorAll("section[id]")].map(node => node.id), ["home-hero", "task-paths", "proof", "reviews", "cases", "services", "krasotula", "process", "insights", "contact"]);
   for (const label of ["Смотреть кейсы", "Интеграция и автоматизация бизнеса", "Krasotula CRM"]) {
     assert.ok(screen.getByText(label, { exact: false }));
   }
@@ -38,6 +38,19 @@ test("home renders the editorial commercial sequence without unverified metrics"
   assert.ok(document.querySelector('a[href="/services/business-process-automation/"]'));
   assert.ok(document.querySelector('a[href="/blog/crm-guide/"]'));
   assert.equal(within(document.getElementById("process")).getAllByRole("listitem").length, 5);
+});
+
+test("home exposes review text, original screenshots and both sides of mixed feedback", () => {
+  render(<MemoryRouter><HomePage /></MemoryRouter>);
+  const reviews = document.getElementById("reviews");
+  assert.ok(reviews);
+  assert.equal(within(reviews).getAllByRole("article").length, 3);
+  assert.equal(within(reviews).getByRole("link", { name: "Все отзывы" }).getAttribute("href"), "/reviews/");
+  assert.ok(within(reviews).getByText(/не затягивать со сроками/));
+  assert.ok(within(reviews).getByText(/оперативное реагирование на замечания/));
+  assert.ok(reviews.querySelector('a[href="/reviews/#feedback"]'));
+  assert.ok(reviews.querySelector('a[href="/reviews/#website"]'));
+  assert.doesNotMatch(reviews.textContent ?? "", /5 из 5|рейтинг|уникальных клиентов/);
 });
 
 test("home omits empty content categories while retaining its contact form", () => {
