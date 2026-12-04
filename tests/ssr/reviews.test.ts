@@ -13,7 +13,8 @@ test("built reviews page keeps styles, fits mobile and desktop, and opens access
   t.after(() => browser.close());
   for (const width of [390, 1280]) {
     await t.test(`viewport ${width}`, async () => {
-      const page = await browser.newPage();
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
       await page.setViewport({ width, height: 844 });
       await page.goto(`${runtime.origin}/reviews/`, { waitUntil: "networkidle2" });
       await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
@@ -44,7 +45,7 @@ test("built reviews page keeps styles, fits mobile and desktop, and opens access
       await page.keyboard.press("Escape");
       await page.waitForSelector('[role="dialog"]', { hidden: true });
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "/reviews/feedback.webp");
-      await page.close();
+      await context.close();
     });
   }
 });
