@@ -8,7 +8,7 @@ the same XML; it is not a page sitemap entry and introduces no redirect chain.
 
 ## Code-owned pages
 
-All 12 routes below return meaningful public HTML, remain `index, follow`, and
+All 13 routes below return meaningful public HTML, remain `index, follow`, and
 belong to the pages sitemap. No page copy or indexability was changed merely
 to add an existing route to the sitemap.
 
@@ -18,6 +18,7 @@ to add an existing route to the sitemap.
 | `/blog/` | Article catalog | `2026-09-12T04:08:04.000Z` | `089c33c` |
 | `/services/` | Service catalog and contact CTA | `2026-09-12T04:31:38.000Z` | `d60b7d1` |
 | `/cases/` | Published project catalog | `2026-09-12T04:31:38.000Z` | `d60b7d1` |
+| `/reviews/` | Owner-supplied review texts and screenshots, including critical feedback | `2026-12-04T17:30:37.000Z` | `d700ee6` |
 | `/journal/` | Journal archive | `2026-09-11T19:08:36.000Z` | `91b3fd3` |
 | `/journal/issue-0/` | Issue description, contents and PDF access | `2026-09-11T19:08:36.000Z` | `91b3fd3` |
 | `/video/` | Team presentation recording and introductory copy | `2026-09-11T19:08:36.000Z` | `91b3fd3` |

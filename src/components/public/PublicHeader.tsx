@@ -8,6 +8,7 @@ import { Wordmark } from "./Wordmark";
 export const PUBLIC_NAV_ITEMS = [
   { label: "Услуги", to: "/services/" },
   { label: "Кейсы", to: "/cases/" },
+  { label: "Отзывы", to: "/reviews/" },
   { label: "Блог", to: "/blog/" },
   { label: "Журнал", to: "/journal/" },
   { label: "Контакты", to: "/#contact" },
