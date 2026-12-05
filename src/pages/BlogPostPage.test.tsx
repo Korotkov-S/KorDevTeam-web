@@ -277,17 +277,25 @@ test("a standalone portrait video opens from its cover and leaves the article te
   }
 });
 
-test("landscape video keeps a 16:9 cover instead of using the portrait crop", () => {
+test("landscape video uses the standard article cover and author layout with a 16:9 inline player", () => {
   const { container } = render(<MemoryRouter initialEntries={["/blog/team/"]}>
     <BlogPostPage article={{
       title: "Внешняя команда", excerpt: "Процесс и подрядчики.",
       bodyMd: "[Видео, 0:57](/video/team.mp4)\n\nТекст.",
-      tags: [], readTime: "", coverUrl: "/cover.jpg", imageUrls: [], category: null,
+      tags: ["Привлечение клиентов"], readTime: "5 мин", coverUrl: "/cover.jpg", imageUrls: [], category: null,
       videoOrientation: "landscape",
     }} category={null} relatedArticles={[]} />
   </MemoryRouter>);
   const cover = screen.getByRole("button", { name: "Смотреть видео" });
   assert.ok(cover.classList.contains("aspect-video"));
   assert.equal(cover.classList.contains("aspect-[9/16]"), false);
-  assert.ok(container.querySelector('img[src="/cover.jpg"]'));
+  const heroCover = container.querySelector('img[src="/cover.jpg"]');
+  assert.ok(heroCover);
+  assert.equal(cover.contains(heroCover), false);
+  assert.ok(heroCover.compareDocumentPosition(cover) & Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(screen.getByRole("complementary", { name: "Об авторе" }));
+  const topics = screen.getByRole("list", { name: "Темы статьи" });
+  assert.ok(container.querySelector("article header")?.contains(topics));
+  assert.equal(container.querySelectorAll("h1").length, 1);
+  assert.ok(screen.getByText("Текст."));
 });
