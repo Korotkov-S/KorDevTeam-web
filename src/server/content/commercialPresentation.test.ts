@@ -35,6 +35,31 @@ test("homepage and service article previews preserve validated cover focus", () 
   assert.equal(contentCard(serviceFixture({ coverFocusY: 12 })).imageFocusY, undefined);
 });
 
+test("homepage video covers use the site delivery URL without sending responsive images back to S3", () => {
+  const previous = process.env.PUBLIC_MEDIA_BASE_URL;
+  process.env.PUBLIC_MEDIA_BASE_URL = "https://media.example.test/";
+  try {
+    const id = "00000000-0000-4000-8000-000000000003";
+    const key = `media/v1/aa/${"a".repeat(64)}/original.jpg`;
+    const article: ContentEntry = { ...serviceFixture(), kind: "article",
+      bodyMd: `[Видео, 0:58](https://media.example.test/projects/portfolio/example/${"b".repeat(64)}.mp4)`,
+      payload: { coverUrl: `media:${id}`, coverFocusY: 30 } };
+    const image = { id, src: `https://media.example.test/${key}`,
+      srcSet: `https://media.example.test/media/v1/aa/${"a".repeat(64)}/640.webp 640w`,
+      sizes: "100vw", alt: "Автор показывает сайт клиента", decorative: false, width: 1280, height: 720 };
+    const card = contentCard(article, { [id]: image });
+    assert.equal(card.image?.src, `/api/blog-media/${key}`);
+    assert.equal(card.image?.srcSet, "");
+    assert.equal(card.image?.alt, image.alt);
+    assert.equal(card.image?.width, 1280);
+    assert.equal(card.imageFocusY, 30);
+    assert.equal(contentCard({ ...article, bodyMd: "Обычная статья" }, { [id]: image }).image, image);
+  } finally {
+    if (previous === undefined) delete process.env.PUBLIC_MEDIA_BASE_URL;
+    else process.env.PUBLIC_MEDIA_BASE_URL = previous;
+  }
+});
+
 test("compact article previews use their own legacy covers or gallery images", () => {
   const article: ContentEntry = {
     ...serviceFixture(),

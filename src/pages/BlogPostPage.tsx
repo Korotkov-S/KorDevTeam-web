@@ -168,6 +168,7 @@ export function BlogPostPage({
   const { t } = useTranslation();
   const landscape = article.videoOrientation === "landscape";
   const { video, markdown } = extractBlogVideo(stripFirstMarkdownH1(article.bodyMd));
+  const portraitVideo = video !== null && !landscape;
   const content = stripRepeatedLead(stripMarkdownImages(markdown), article.excerpt);
   const loading = false;
   const meta: BlogPostMeta = { title: article.title, excerpt: article.excerpt, date: article.publishedAt || "",
@@ -178,7 +179,7 @@ export function BlogPostPage({
   const hasVideoMedia = video !== null || hasMarkdownVideo(article.bodyMd);
   const navigateGoBack = () => navigate("/blog/");
 
-  const heroImages = (hasVideoMedia
+  const heroImages = (hasVideoMedia && !landscape
     ? []
     : imageUrls.length
       ? imageUrls
@@ -240,7 +241,7 @@ export function BlogPostPage({
               </div>
 
               <h1
-                className={video
+                className={portraitVideo
                   ? "mt-4 max-w-[25ch] break-words text-balance text-[clamp(2rem,5vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] text-[var(--public-ink)]"
                   : "mt-7 max-w-[18ch] break-words text-balance text-[clamp(2.625rem,7vw,7.2rem)] font-semibold leading-[.91] tracking-[-0.065em] text-[var(--public-ink)] sm:text-[clamp(3rem,7vw,7.2rem)]"}
                 itemProp="headline"
@@ -249,7 +250,7 @@ export function BlogPostPage({
               </h1>
               {article.viewCount !== undefined && <div className="mt-4 text-sm text-[var(--public-subtle)]"><MaterialViewCount entryId={entryId} value={article.viewCount} /></div>}
 
-              {video ? null : tags}
+              {portraitVideo ? null : tags}
               </header>
 
               {heroImages.length ? (
@@ -258,7 +259,7 @@ export function BlogPostPage({
               </div>
               ) : null}
 
-              {video ? (
+              {portraitVideo ? (
                 <div className={`mt-8 grid gap-x-12 gap-y-6 ${landscape ? "" : "lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"}`}>
                   <p className={`max-w-[58ch] text-lg leading-relaxed text-[var(--public-ink)] sm:text-xl ${landscape ? "" : "lg:col-start-2 lg:row-start-1"}`} itemProp="description">
                     {meta.excerpt}
@@ -278,6 +279,11 @@ export function BlogPostPage({
                 <p className="mb-14 max-w-4xl text-balance text-2xl leading-[1.35] tracking-[-0.02em] text-[var(--public-ink)] sm:text-3xl" itemProp="description">
                   {meta.excerpt}
                 </p>
+                {landscape && video ? (
+                  <div className="mb-10">
+                    <BlogPortraitVideo video={article.videoSourceUrl ? { ...video, url: article.videoSourceUrl } : video} poster={coverUrl || imageUrls[0]} title={meta.title} orientation="landscape" />
+                  </div>
+                ) : null}
                 <MarkdownContent markdown={content} media={article.media} itemProp="articleBody" proseClassName="article-prose" />
               </div>
 

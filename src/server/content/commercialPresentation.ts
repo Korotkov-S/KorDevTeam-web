@@ -166,15 +166,18 @@ export function curateCaseCards(projects: readonly CaseCardView[]): CaseCardView
 export function contentCard(entry: ContentEntry, media: MediaPresentationMap = {}, viewCount?: string | null): ContentCardView {
   const { coverUrl, imageUrls } = articlePresentation(entry, media);
   const previewUrl = [coverUrl, ...imageUrls].map(url => url.trim()).find(Boolean) ?? "";
+  const image = asset(entry.payload.coverUrl, media)
+    ?? legacyImageAsset(entry, previewUrl, media)
+    ?? asset(entry.ogMediaId, media);
   return {
     slug: entry.slug,
     ...(articleCoverFocusY(entry) === undefined ? {} : { imageFocusY: articleCoverFocusY(entry) }),
     ...(viewCount === undefined ? {} : { viewCount }),
     title: entryTitle(entry),
     summary: text(entry.excerpt) ?? "",
-    image: asset(entry.payload.coverUrl, media)
-      ?? legacyImageAsset(entry, previewUrl, media)
-      ?? asset(entry.ogMediaId, media),
+    image: image && previewUrl.startsWith("/api/blog-media/")
+      ? { ...image, src: previewUrl, srcSet: "" }
+      : image,
     tags: strings(entry.payload.tags),
   };
 }
