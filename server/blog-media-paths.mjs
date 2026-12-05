@@ -1,9 +1,10 @@
 const routePrefix = "/api/blog-media/";
 const videoKey = /^blog\/telegram\/[1-9]\d{0,15}\/[a-f0-9]{64}\.mp4$/u;
+const projectVideoKey = /^projects\/portfolio\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-f0-9]{64}\.mp4$/u;
 const coverKey = /^media\/v1\/([a-f0-9]{2})\/\1[a-f0-9]{62}\/original\.(?:jpg|png|webp)$/u;
 
 export function mediaType(key) {
-  if (videoKey.test(key)) return "video/mp4";
+  if (videoKey.test(key) || projectVideoKey.test(key)) return "video/mp4";
   if (!coverKey.test(key)) return null;
   if (key.endsWith(".jpg")) return "image/jpeg";
   if (key.endsWith(".png")) return "image/png";
