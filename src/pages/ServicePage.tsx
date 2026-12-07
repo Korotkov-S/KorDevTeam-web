@@ -133,6 +133,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
   const isSystemsIntegration = serviceSlug === "integrations";
   const isAiAutomation = serviceSlug === "ai-automation";
   const isSupportDevelopment = serviceSlug === "additional-service";
+  const isWebsiteService = serviceSlug === "landing-development" || serviceSlug === "php-store-development";
 
   const handlePrimaryCta = () => {
     track("service_cta_click", { path: pathname, ...(serviceSlug ? { serviceSlug } : {}) });
@@ -220,7 +221,8 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                 ? "Что единый цифровой контур даёт бизнесу"
                 : isAiAutomation
                   ? "Что внедрение ИИ даёт бизнесу"
-                  : isSupportDevelopment ? "Что поддержка и развитие дают бизнесу" : "Что автоматизация даёт бизнесу"}
+                  : isSupportDevelopment ? "Что поддержка и развитие дают бизнесу"
+                    : isWebsiteService ? "Что получает ваш бизнес" : "Что автоматизация даёт бизнесу"}
           description={isCrmDevelopment
             ? "Используем ИИ-инструменты и проверенные open-source компоненты, чтобы не расходовать бюджет на повторное создание типовых функций."
             : isWebServices
@@ -233,7 +235,9 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                 ? "Сокращаем ручную обработку информации, ускоряем доступ к знаниям и оставляем критичные решения под контролем сотрудников."
               : isSupportDevelopment
                 ? "Соединяем оперативное устранение инцидентов с плановым развитием, чтобы продукт оставался надёжным и продолжал приносить бизнесу результат."
-            : "Автоматизация снимает рутину с команды, повышает надёжность работы и помогает компании расти без лишней операционной нагрузки."}
+            : isWebsiteService
+              ? "Собираем решение вокруг конкретной задачи и согласованных критериев результата."
+              : "Автоматизация снимает рутину с команды, повышает надёжность работы и помогает компании расти без лишней операционной нагрузки."}
           tone="inverse"
         />
         <div className="mt-12"><BusinessBenefits items={service.benefits} /></div>
@@ -318,12 +322,14 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
               ? "От выбора сценария и подготовки контрольной выборки — до пилота, интеграции, мониторинга качества и развития решения."
             : isSupportDevelopment
               ? "Клиент видит все задачи и движение работы на своей публичной доске, участвует в согласовании приоритетов и получает прямой доступ к актуальному состоянию проекта."
+            : isWebsiteService
+              ? "Определяем состав работ, реализуем согласованные функции и проверяем результат перед передачей."
             : hasAutomationExpertise
               ? "Берём на себя весь путь — от изучения текущей работы до запуска системы, обучения сотрудников и оценки результата."
               : "Не продаём отдельные экраны и функции — собираем рабочий сценарий, который решает задачу бизнеса."}
         />
         {service.solutions.length > 0 && <div className="mt-12"><NumberedStatements items={service.solutions} /></div>}
-        {service.bodyMd.trim() && (hasAutomationExpertise
+        {service.bodyMd.trim() && (hasAutomationExpertise && !isWebsiteService
           ? <Disclosure summary="Показать наш подход"><MarkdownContent markdown={service.bodyMd} media={service.media} proseClassName="mt-8 max-w-4xl" /></Disclosure>
           : <MarkdownContent markdown={service.bodyMd} media={service.media} proseClassName="mt-14 max-w-4xl" />)}
       </Section>

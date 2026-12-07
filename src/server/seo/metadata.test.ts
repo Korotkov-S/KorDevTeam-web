@@ -9,6 +9,20 @@ test("metadata derives a safe self canonical and rejects unapproved migration ov
   assert.ok(meta.some(value => "name" in value && value.name === "robots" && value.content === "noindex, follow"));
 });
 
+test("blog pagination has a distinct canonical shared by metadata and structured data", () => {
+  const input: RouteSeoInput = { pathname: "/blog/?page=2&utm_source=test", paginationPage: 2,
+    title: "Блог", description: "Статьи", indexable: true, kind: "page" };
+  const meta = buildRouteMeta(input);
+  assert.ok(meta.some(value => "rel" in value && value.rel === "canonical" && value.href === "https://kordev.team/blog/?page=2"));
+  assert.ok(meta.some(value => "property" in value && value.property === "og:url" && value.content === "https://kordev.team/blog/?page=2"));
+  const page = buildStructuredData(input).find(node => node["@type"] === "WebPage");
+  assert.equal(page?.url, "https://kordev.team/blog/?page=2");
+  for (const paginationPage of [1, 0, -1, 1.5, NaN, Infinity]) {
+    assert.ok(buildRouteMeta({ ...input, paginationPage }).some(value => "rel" in value && value.rel === "canonical" && value.href === "https://kordev.team/blog/"));
+  }
+  assert.ok(buildRouteMeta({ ...input, pathname: "/blog/article/", paginationPage: 2 }).some(value => "rel" in value && value.rel === "canonical" && value.href === "https://kordev.team/blog/article/"));
+});
+
 test("structured data has article history and omits unknown business details", () => {
   const nodes = buildStructuredData({ pathname: "/blog/example/", title: "Статья", description: "Описание", indexable: true, kind: "article", publishedAt: "2025-01-01T00:00:00.000Z", updatedAt: "2025-02-01T00:00:00.000Z" });
   const article = nodes.find(node => node["@type"] === "BlogPosting");

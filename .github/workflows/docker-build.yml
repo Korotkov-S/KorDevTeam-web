@@ -204,7 +204,7 @@ jobs:
         run: |
           set -euo pipefail
           runtime_log="$RUNNER_TEMP/kordev-runtime.log"
-          yarn start >"$runtime_log" 2>&1 &
+          CI=true CMS_CRAWLER_FIXTURE_ACK=local-ci-only NODE_OPTIONS="${NODE_OPTIONS:-} --import=./tests/fixtures/crawler-media-preload.mjs" yarn start >"$runtime_log" 2>&1 &
           runtime_pid=$!
           cleanup() {
             kill "$runtime_pid" 2>/dev/null || true

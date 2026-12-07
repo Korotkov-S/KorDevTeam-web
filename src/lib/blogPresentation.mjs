@@ -1,3 +1,5 @@
+export const BLOG_POSTS_PER_PAGE = 6;
+
 const MONTHS_RU = Object.freeze({
   января: 0,
   февраля: 1,
