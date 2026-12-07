@@ -63,7 +63,7 @@
   {"queryText":"CRM в мессенджерах","targetPath":"/blog/krasotulya-telegram-108/","wordstatFrequency":135,"frequencyBand":"medium","kind":"informational","priority":50},
   {"queryText":"дорожная карта продукта","targetPath":"/blog/krasotulya-telegram-107/","wordstatFrequency":382,"frequencyBand":"medium","kind":"informational","priority":50},
   {"queryText":"канбан доска","targetPath":"/blog/krasotulya-telegram-105/","wordstatFrequency":6174,"frequencyBand":"high","kind":"informational","priority":50},
-  {"queryText":"разработка лендинга","targetPath":"/blog/krasotulya-landing-launch/","wordstatFrequency":605,"frequencyBand":"high","kind":"informational","priority":50},
+  {"queryText":"разработка лендинга","targetPath":"/services/landing-development/","wordstatFrequency":605,"frequencyBand":"high","kind":"commercial","priority":50},
   {"queryText":"внедрение crm","targetPath":"/blog/crm-implementation/","wordstatFrequency":1159,"frequencyBand":"high","kind":"informational","priority":50},
   {"queryText":"этапы воронки продаж","targetPath":"/blog/krasotulya-telegram-121/","wordstatFrequency":1092,"frequencyBand":"high","kind":"informational","priority":50}
 ]

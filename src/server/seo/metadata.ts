@@ -14,16 +14,22 @@ export type RouteSeoInput = {
   updatedAt?: string;
   publishedAt?: string;
   manualCanonicalPath?: string | null;
+  paginationPage?: number;
 };
 
 // Migration exceptions must be reviewed source-path → destination-path pairs.
 // No exception is currently approved; arbitrary editorial overrides are ignored.
 const migrationCanonicalOverrides: Readonly<Record<string, string>> = {};
-export function canonicalUrl(input: Pick<RouteSeoInput, "pathname" | "manualCanonicalPath">): string {
+export function canonicalUrl(input: Pick<RouteSeoInput, "pathname" | "manualCanonicalPath" | "paginationPage">): string {
   const pathname = new URL(input.pathname.startsWith("/") && !input.pathname.startsWith("//") ? input.pathname : "/", SITE_ORIGIN).pathname;
   const matchedPath = `${pathname.replace(/\/+$/, "")}/`;
   const approved = migrationCanonicalOverrides[matchedPath];
-  return `${SITE_ORIGIN}${approved && approved === input.manualCanonicalPath ? approved : matchedPath}`;
+  const canonicalPath = approved && approved === input.manualCanonicalPath ? approved : matchedPath;
+  // Only the server-resolved blog sequence may retain a query parameter.
+  // Tracking parameters and arbitrary editorial canonical overrides stay ignored.
+  const page = matchedPath === "/blog/" && Number.isSafeInteger(input.paginationPage)
+    && input.paginationPage! > 1 ? `?page=${input.paginationPage}` : "";
+  return `${SITE_ORIGIN}${canonicalPath}${page}`;
 }
 
 export function buildRouteMeta(input: RouteSeoInput): MetaDescriptor[] {

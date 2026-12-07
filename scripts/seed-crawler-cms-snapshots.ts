@@ -61,7 +61,7 @@ export function assertCrawlerFixtureTarget(databaseUrl: string, input: Acknowled
 }
 const instant = z.string().refine(x => /^\d{4}-\d\d-\d\dT/.test(x) && Number.isFinite(Date.parse(x)));
 const entrySchema = z.strictObject({
-  id: z.uuid(), kind: z.enum(["article", "case"]), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  id: z.uuid(), kind: z.enum(["article", "case", "service"]), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   status: z.literal("published"), title: z.string().min(1), excerpt: z.string(), bodyMd: z.string(),
   seoTitle: z.string().max(180), seoDescription: z.string().max(320), manualCanonicalPath: z.string().nullable(),
   indexable: z.boolean(), ogMediaId: z.uuid().nullable(), payload: z.record(z.string(), z.unknown()),

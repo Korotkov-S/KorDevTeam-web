@@ -64,6 +64,19 @@ afterEach(() => {
   setAnalyticsSinkForTests(null);
 });
 
+test("website services show their offer directly without automation copy or a collapsed body", () => {
+  for (const slug of ["landing-development", "php-store-development"]) {
+    render(<MemoryRouter><ServicePage pathname={`/services/${slug}/`} service={serviceView({
+      h1: "Работы по сайту", benefits: [{ title: "Проверенный сценарий", description: "Согласованный результат" }],
+      bodyMd: "## Условия доработки\n\nСостав и оценка конкретной задачи.",
+    })} /></MemoryRouter>);
+    assert.ok(screen.getByRole("heading", { name: "Что получает ваш бизнес" }));
+    assert.equal(screen.queryByRole("heading", { name: "Что автоматизация даёт бизнесу" }), null);
+    assert.equal(screen.getByRole("heading", { name: "Условия доработки" }).closest("details"), null);
+    cleanup();
+  }
+});
+
 test("service page renders populated commercial blocks in their customer journey order", () => {
   render(<MemoryRouter><ServicePage pathname="/services/integrations/" service={serviceView()} /></MemoryRouter>);
 

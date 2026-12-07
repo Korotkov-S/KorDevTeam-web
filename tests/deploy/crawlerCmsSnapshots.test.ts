@@ -97,10 +97,10 @@ dbTest("public CMS crawler snapshots preserve published content, media and prove
     assert.equal((await db.select().from(contentEntries)).length, baselineRows, "failed restore must roll back every inserted snapshot");
     assert.equal((await db.select().from(mediaAssets)).length, 0);
     const result = await seedCrawlerCmsSnapshots(url, fixture, ack);
-    assert.equal(result.entries, 18);
-    assert.equal(result.mediaAssets, 4);
+    assert.equal(result.entries, fixture.entries.length);
+    assert.equal(result.mediaAssets, fixture.mediaAssets.length);
     const rows = await db.select().from(contentEntries);
-    assert.equal(rows.length, baselineRows + 18);
+    assert.equal(rows.length, baselineRows + fixture.entries.length);
     for (const source of fixture.entries) {
       const actual = rows.find(x => x.id === source.entry.id)!;
       for (const key of ["kind", "slug", "status", "title", "bodyMd", "payload", "version", "ogMediaId", "indexable"])
@@ -108,7 +108,7 @@ dbTest("public CMS crawler snapshots preserve published content, media and prove
       assert.equal(actual.publishedAt!.toISOString(), new Date(source.entry.publishedAt).toISOString());
       assert.equal(actual.updatedAt.toISOString(), new Date(source.entry.updatedAt).toISOString());
     }
-    assert.equal((await db.select().from(mediaAssets)).length, 4);
+    assert.equal((await db.select().from(mediaAssets)).length, fixture.mediaAssets.length);
     for (const source of fixture.mediaAssets) {
       const result = await db.execute(sql`SELECT created_at = ${source.createdAt}::timestamptz AS "createdExact",
         updated_at = ${source.updatedAt}::timestamptz AS "updatedExact" FROM media_assets WHERE id = ${source.id}`);
@@ -118,7 +118,7 @@ dbTest("public CMS crawler snapshots preserve published content, media and prove
     assert.equal((await db.select().from(contentMediaRefs)).length, fixture.entries.reduce((n: number, x: any) => n + x.mediaRefs.length, 0));
     assert.equal((await db.select().from(seoChanges)).length, baselineChanges, "fixture loading is not a publication or SEO change");
     await assert.rejects(seedCrawlerCmsSnapshots(url, fixture, ack), /crawler_fixture_conflict/);
-    assert.equal((await db.select().from(contentEntries)).length, baselineRows + 18);
+    assert.equal((await db.select().from(contentEntries)).length, baselineRows + fixture.entries.length);
     const bad = structuredClone(fixture); bad.mediaAssets[0].visibility = "private";
     await assert.rejects(seedCrawlerCmsSnapshots(url, bad, ack), /crawler_fixture_invalid/);
   } finally { await db.$client.end(); }
@@ -143,6 +143,7 @@ dbTest("a CLI asset conflict leaves the snapshot database unmodified and retryab
   await resetTestDatabase(url);
   const db = createDb(url);
   const workspace = await mkdtemp(path.join(tmpdir(), "kordev-crawler-cli-"));
+  const fixture = JSON.parse(await readFile("tests/fixtures/crawler-cms-published.json", "utf8"));
   try {
     const bundle = await loadContentReleaseBundle();
     const plan = await planRelease(db, bundle.manifest);
@@ -164,7 +165,7 @@ dbTest("a CLI asset conflict leaves the snapshot database unmodified and retryab
     const retried = await runFile(process.execPath, [tsxCli, path.resolve("scripts/seed-crawler-cms-snapshots.ts")], {
       cwd: workspace, env: { ...process.env, DATABASE_URL: url, CI: "true", CMS_CRAWLER_FIXTURE_ACK: "local-ci-only" }, timeout: 30000,
     });
-    assert.equal(JSON.parse(retried.stdout).entries, 18);
-    assert.equal((await db.select().from(contentEntries)).length, before + 18);
+    assert.equal(JSON.parse(retried.stdout).entries, fixture.entries.length);
+    assert.equal((await db.select().from(contentEntries)).length, before + fixture.entries.length);
   } finally { await db.$client.end(); await rm(workspace, { recursive: true, force: true }); }
 });

@@ -12,6 +12,7 @@ import {
 } from "./ui/pagination";
 import {
   buildPaginationItems,
+  BLOG_POSTS_PER_PAGE,
   getBlogPageHref,
   normalizeBlogPage,
   sortBlogPostsByDate,
@@ -41,7 +42,7 @@ export function Blog({
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const postsPerPage = mode === "preview" ? 3 : 6;
+  const postsPerPage = mode === "preview" ? 3 : BLOG_POSTS_PER_PAGE;
 
   const videoOnly = mode === "index" && searchParams.get("format") === "video";
   const postsResolved = true;

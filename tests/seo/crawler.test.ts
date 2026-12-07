@@ -69,7 +69,10 @@ test("live sitemaps are disjoint, use real record dates, exclude drafts/noindex,
   const cmsFixture = JSON.parse(await readFile("tests/fixtures/crawler-cms-published.json", "utf8"));
   await prepareCrawlerPublicAssets(databaseUrl, { ci: "true", acknowledgement: "local-ci-only" });
   await seedCrawlerCmsSnapshots(databaseUrl, cmsFixture, { ci: "true", acknowledgement: "local-ci-only" });
-  const runtime = await startTestRuntime({ DATABASE_URL: databaseUrl });
+  const runtime = await startTestRuntime({ DATABASE_URL: databaseUrl, CI: "true",
+    CMS_CRAWLER_FIXTURE_ACK: "local-ci-only",
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=./tests/fixtures/crawler-media-preload.mjs`,
+  });
   t.after(runtime.close);
   const getXml = async (pathname: string) => {
     const response = await fetch(runtime.origin + pathname, { redirect: "manual" });
