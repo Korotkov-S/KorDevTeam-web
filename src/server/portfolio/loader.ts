@@ -1,5 +1,6 @@
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 import type { ValidatedContentCommand } from "../content/types";
 import { parseContentCommand } from "../content/types";
@@ -37,9 +38,16 @@ export function toPortfolioCommand(record: PortfolioCaseSource): ValidatedConten
 }
 
 function validatePublicMaterial(record: PortfolioCaseSource): void {
-  const serialized = JSON.stringify(toPortfolioCommand(record));
+  const command = toPortfolioCommand(record);
+  const serialized = JSON.stringify(command);
+  // Explicit editorial review of an exact public body (e.g. a labelled educational
+  // calculation). It never exempts contacts, credentials, or money in other fields.
+  const reviewedBody = record.publicBodyMoneyReviewSha256 !== undefined
+    && createHash("sha256").update(record.bodyMd).digest("hex") === record.publicBodyMoneyReviewSha256;
+  if (record.publicBodyMoneyReviewSha256 && !reviewedBody) throw validationError("portfolio_money_review_stale");
+  const moneyMaterial = reviewedBody ? JSON.stringify({ ...command, bodyMd: "" }) : serialized;
   const disallowedEmails = serialized.match(EMAIL_PATTERN)?.filter(email => email.toLowerCase() !== "team@korotkov.dev") ?? [];
-  if (disallowedEmails.length || PHONE_PATTERN.test(serialized) || SECRET_PATTERN.test(serialized) || MONEY_PATTERN.test(serialized)) {
+  if (disallowedEmails.length || PHONE_PATTERN.test(serialized) || SECRET_PATTERN.test(serialized) || MONEY_PATTERN.test(moneyMaterial)) {
     throw validationError("portfolio_private_data");
   }
   if (record.slug === "notion-analog" && NDA_ORGANIZATION_PATTERN.test(serialized)) {

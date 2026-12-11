@@ -4,15 +4,18 @@ export type ClientReview = {
   title: string;
   paragraphs: string[];
   images: ReviewImage[];
+  project?: { name: string; href: string };
   serviceLink?: { href: string; label: string };
 };
 
-// Transcribed from owner-supplied screenshots. No author, company, review date
-// or numeric rating has been established. Capture/publication dates are not
+// Transcribed from owner-supplied screenshots. No personal author, review date
+// or numeric rating has been established. Project associations below were
+// confirmed by the owner on 11 December 2026. Capture/publication dates are not
 // review dates. Private originals and provenance stay outside the public repo.
 export const recentReviews: ClientReview[] = [
   {
     id: "communication", title: "«Мне очень с вами удобно и комфортно»",
+    project: { name: "Награда", href: "/cases/nagrada/" },
     paragraphs: [
       "Приветствую) я оцениваю вашу работу очень хорошо)) мне очень с вами удобно и комфортно. Очень мало компаний, в вашей сфере, которые работают с клиентами как вы. С кем я работала вы в первые)",
       "В основном техники, которые не могут объяснить доступно, забывают, не записывают, приходится контролировать, потому что ошибаются и снова забывают.",
@@ -23,11 +26,13 @@ export const recentReviews: ClientReview[] = [
   },
   {
     id: "teamwork", title: "«Очень комфортно мне с ним работается»",
+    project: { name: "WoWBanner", href: "/cases/wowbanner/" },
     paragraphs: ["Добрый день", "Сразу хвалю отдельно Виктора, очень комфортно мне с ним работается.", "В целом норм."],
     images: [{ src: "/reviews/teamwork.webp", width: 934, height: 321, alt: "Скриншот сообщения о комфортной работе с Виктором" }],
   },
   {
     id: "recommendation", title: "«Я всегда говорю, какие вы крутые»",
+    project: { name: "Дом.Кругом", href: "/cases/dom-krugom/" },
     paragraphs: ["Привет! Лично мне все нравится :) Я всегда говорю, какие вы крутые", "Да, я всем вас советовать буду. По моему уже советовала, но не так активно"],
     images: [
       { src: "/reviews/recommendation-first.webp", width: 943, height: 175, alt: "Фрагмент скриншота с сообщением «Лично мне все нравится»" },
@@ -36,6 +41,7 @@ export const recentReviews: ClientReview[] = [
   },
   {
     id: "feedback", title: "О сроках, понятном языке и доработках",
+    project: { name: "Сервис Плюс", href: "/cases/serviceplus/" },
     paragraphs: [
       "Доброго. если хотите развернутый ответ, то об этом надо подумать.",
       "если кратко, то из того что стоило бы улучшить: не затягивать со сроками, слушать заказчика и пытаться разговаривать на одном языке, я не всегда понимал, что вы мне пытаетесь донести с применением специфических понятий.",
@@ -46,6 +52,7 @@ export const recentReviews: ClientReview[] = [
   },
   {
     id: "transparency", title: "«Удобно задачи вносить и прозрачно»",
+    project: { name: "TBI Group", href: "/cases/tbi-group-tour-service/" },
     paragraphs: ["Геннадий добрый вечер! Всё хорошо, мне нравится с вами работать,оперативно всё, удобно задачи вносить и прозрачно 🤝"],
     images: [{ src: "/reviews/transparency.webp", width: 1025, height: 235, alt: "Скриншот отзыва об оперативной работе и прозрачности задач" }],
   },
@@ -54,6 +61,7 @@ export const recentReviews: ClientReview[] = [
 export const publishedReviews: ClientReview[] = [
   {
     id: "involvement", title: "«Вы погружаетесь, переделываете, проводите кучу созвонов»",
+    project: { name: "NooDome", href: "/cases/noodome/" },
     paragraphs: [
       "В нашем сотрудничестве с вашей стороны я чувствую открытость, энтузиазм и желание. Для меня это очень важно. Я вижу, что вы делаете не для галочки, вы погружаетесь, переделываете, проводите кучу созвонов и забиваете - это очень важно",
       "В конце года я хотел бы поблагодарить и тебя и всю вашу команду за продуктивную работу. Спасибо вам, я рад, что этот проект делаю именно с вами 🙏",
@@ -77,6 +85,7 @@ export const publishedReviews: ClientReview[] = [
   },
   {
     id: "product", title: "«Наши идеи стали реальностью»",
+    project: { name: "Sims Dynasty Tree", href: "/cases/sims-dynasty-tree/" },
     paragraphs: [
       "Всем привет!",
       "Уходящий год был наполнен сложными задачами, которые благодаря вам мы успешно реализовали. Наши идеи стали реальностью, а сайт стал лучше, надежнее и удобнее для пользователей.",

@@ -29,6 +29,26 @@ test("reviews remain readable in server HTML, including critical feedback and co
   assert.ok(PUBLIC_NAV_ITEMS.some(item => item.to === "/reviews/"));
 });
 
+test("owner-confirmed reviews link to their actual projects without assigning personal authors", () => {
+  const $ = load(renderToStaticMarkup(<MemoryRouter><ReviewsPage /></MemoryRouter>));
+  for (const [id, project, slug] of [
+    ["communication", "Награда", "nagrada"],
+    ["teamwork", "WoWBanner", "wowbanner"],
+    ["recommendation", "Дом.Кругом", "dom-krugom"],
+    ["feedback", "Сервис Плюс", "serviceplus"],
+    ["transparency", "TBI Group", "tbi-group-tour-service"],
+    ["involvement", "NooDome", "noodome"],
+    ["product", "Sims Dynasty Tree", "sims-dynasty-tree"],
+  ]) {
+    assert.equal($(`#${id} a[href="/cases/${slug}/"]`).text(), project);
+  }
+  assert.match($("#feedback blockquote").text(), /не затягивать со сроками/);
+  for (const id of ["website", "development"]) {
+    assert.equal(publishedReviews.find(review => review.id === id)?.project, undefined);
+  }
+  assert.doesNotMatch($("#messages").text(), /компании и даты сообщений.*не установлены/);
+});
+
 test("reviews SEO is self-canonical and does not invent ratings, authors or review dates", () => {
   const meta = buildRouteMeta(reviewsSeo);
   assert.ok(meta.some(x => "href" in x && x.href === "https://kordev.team/reviews/"));

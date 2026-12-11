@@ -24,7 +24,9 @@ function Screenshot({ image, title }: { image: ReviewImage; title: string }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/75" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--public-surface)] p-5 text-[var(--public-ink)] shadow-2xl sm:p-8">
+        <Dialog.Content
+          onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setOpen(false); } }}
+          className="fixed left-1/2 top-1/2 z-[71] max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--public-surface)] p-5 text-[var(--public-ink)] shadow-2xl sm:p-8">
           <Dialog.Title className="pr-12 text-lg font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="mt-2 pr-8 text-sm leading-6 text-[var(--public-subtle)]">
             Скриншот сообщения. Текст также приведён на странице.
@@ -45,6 +47,7 @@ function ReviewCard({ review }: { review: ClientReview }) {
     <article id={review.id} aria-labelledby={`${review.id}-title`}
       className="flex h-full min-w-0 flex-col rounded-3xl border border-[color:color-mix(in_srgb,var(--public-ink)_14%,transparent)] bg-[var(--public-surface)] p-6 sm:p-8">
       <h3 id={`${review.id}-title`} className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{review.title}</h3>
+      {review.project && <p className="mt-3 text-sm text-[var(--public-subtle)]">Проект: <Link to={review.project.href} className="font-semibold text-[var(--public-blue)] underline underline-offset-4">{review.project.name}</Link></p>}
       <blockquote className="my-6 space-y-4 text-base leading-7">
         {review.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       </blockquote>
@@ -78,7 +81,7 @@ export function ReviewsPage() {
       <Section id="messages" className="pt-8 lg:pt-10">
         <SectionHeading title="Из переписки с заказчиками" />
         <p className="mt-4 max-w-3xl text-sm leading-6 text-[var(--public-subtle)]">
-          Имена авторов, компании и даты сообщений на этих скриншотах не установлены. Орфографию и смысл сообщений сохраняем. В одном скриншоте выделены два фрагмента отзыва без служебной переписки.
+          Рядом с отзывами указаны проекты и ссылки на выполненную работу. Имена авторов и даты сообщений на исходных скриншотах не указаны. Орфографию и смысл сообщений сохраняем. В одном скриншоте выделены два фрагмента отзыва без служебной переписки.
         </p>
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
           {recentReviews.map(review => <ReviewCard key={review.id} review={review} />)}

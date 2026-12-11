@@ -17,6 +17,7 @@ export const portfolioCaseSource = z.strictObject({
   title: z.string().trim().min(1),
   excerpt: z.string().trim().min(1),
   bodyMd: z.string(),
+  publicBodyMoneyReviewSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   seoTitle: z.string().trim().min(1).max(180),
   seoDescription: z.string().trim().min(1).max(320),
   indexable: z.boolean(),

@@ -14,6 +14,20 @@ const gateKeys = [
 ];
 const contentFiles = new Set(['identity.json', 'manifest.json', 'plan.json', 'apply.json', 'verify.json']);
 
+function checkWaiverReason(reason) {
+  if (typeof reason !== 'string' || reason.trim() !== reason || reason.length < 20 || reason.length > 1000 || /[\r\n\x00-\x1f]/.test(reason)) throw new Error('Explicit owner waiver reason is required (20–1000 characters, single line)');
+}
+
+function validFormEvidence(evidence) {
+  if (evidence.version === 2) return uuidPattern.test(evidence.leadId);
+  if (evidence.version !== 3) return false;
+  const form = evidence.formSmoke;
+  if (!form || typeof form !== 'object' || Array.isArray(form) ||
+      JSON.stringify(Object.keys(form).sort()) !== JSON.stringify(['authorization', 'reason', 'status']) ||
+      form.status !== 'not_run' || form.authorization !== 'owner_explicit_no_test_lead') return false;
+  try { checkWaiverReason(form.reason); return true; } catch { return false; }
+}
+
 function safePath(target) {
   if (!target || !path.isAbsolute(target) || path.normalize(target) !== target || target === '/') throw new Error('Unsafe release evidence path');
   for (let part = target; part !== '/'; part = path.dirname(part)) {
@@ -176,8 +190,9 @@ function contentEvidence(stateDirectory, slot, webImage) {
   return { contentImage: identity.contentImage, contentManifestSha256: identity.contentManifestSha256, contentPlanSha256: identity.contentPlanSha256 };
 }
 
-function record(stateDirectory, slot, image, contentImage, contentManifestSha256, contentPlanSha256, source, expectedPrivacySha, leadId, consentVersion) {
-  if (!digestImagePattern.test(image) || !digestImagePattern.test(contentImage) || !digestPattern.test(contentManifestSha256) || !digestPattern.test(contentPlanSha256) || !uuidPattern.test(leadId) || !consentVersion) throw new Error('Malformed release approval fields');
+function record(stateDirectory, slot, image, contentImage, contentManifestSha256, contentPlanSha256, source, expectedPrivacySha, leadId, consentVersion, ownerWaiver = false) {
+  if (ownerWaiver) checkWaiverReason(leadId);
+  if (!digestImagePattern.test(image) || !digestImagePattern.test(contentImage) || !digestPattern.test(contentManifestSha256) || !digestPattern.test(contentPlanSha256) || (!ownerWaiver && !uuidPattern.test(leadId)) || !consentVersion) throw new Error('Malformed release approval fields');
   checkPrivacy(source, expectedPrivacySha);
   const currentContent = contentEvidence(stateDirectory, slot, image);
   if (currentContent.contentImage !== contentImage || currentContent.contentManifestSha256 !== contentManifestSha256 || currentContent.contentPlanSha256 !== contentPlanSha256) throw new Error('Release approval content differs from candidate evidence');
@@ -186,14 +201,14 @@ function record(stateDirectory, slot, image, contentImage, contentManifestSha256
   const slotStat = lstatSync(slotRecord);
   if (!slotStat.isFile() || slotStat.isSymbolicLink() || readFileSync(slotRecord, 'utf8').trim() !== image) throw new Error('Release approval image differs from candidate slot record');
   const evidence = {
-    version: 2,
+    version: ownerWaiver ? 3 : 2,
     slot,
     image,
     contentImage,
     contentManifestSha256,
     contentPlanSha256,
     privacyPolicySha256: expectedPrivacySha,
-    leadId,
+    ...(ownerWaiver ? { formSmoke: { status: 'not_run', authorization: 'owner_explicit_no_test_lead', reason: leadId } } : { leadId }),
     consentVersion,
     slotRecordMtimeMs: slotStat.mtimeMs,
     createdAt: new Date().toISOString(),
@@ -205,16 +220,17 @@ function validate(stateDirectory, slot, image, source, consentVersion) {
   const target = gatePath(stateDirectory, slot);
   privateDirectory(path.dirname(target));
   const evidence = readPrivateJson(target, 'release approval');
-  if (JSON.stringify(Object.keys(evidence).sort()) !== JSON.stringify([...gateKeys].sort())) throw new Error('Malformed release approval evidence');
+  const expectedKeys = evidence.version === 3 ? [...gateKeys.filter(key => key !== 'leadId'), 'formSmoke'] : gateKeys;
+  if (JSON.stringify(Object.keys(evidence).sort()) !== JSON.stringify([...expectedKeys].sort())) throw new Error('Malformed release approval evidence');
   const created = Date.parse(evidence.createdAt);
   const now = Date.now();
   const slotRecord = path.join(stateDirectory, 'slots', slot);
   safePath(slotRecord);
   const slotStat = lstatSync(slotRecord);
   const currentContent = contentEvidence(stateDirectory, slot, image);
-  if (evidence.version !== 2 || evidence.slot !== slot || evidence.image !== image || !imagePattern.test(evidence.image) ||
+  if (!validFormEvidence(evidence) || evidence.slot !== slot || evidence.image !== image || !imagePattern.test(evidence.image) ||
       evidence.contentImage !== currentContent.contentImage || evidence.contentManifestSha256 !== currentContent.contentManifestSha256 || evidence.contentPlanSha256 !== currentContent.contentPlanSha256 ||
-      evidence.consentVersion !== consentVersion || !uuidPattern.test(evidence.leadId) || !digestPattern.test(evidence.privacyPolicySha256) ||
+      evidence.consentVersion !== consentVersion || !digestPattern.test(evidence.privacyPolicySha256) ||
       !Number.isFinite(created) || created > now + 60_000 || now - created > 3_600_000 ||
       evidence.slotRecordMtimeMs !== slotStat.mtimeMs || readFileSync(slotRecord, 'utf8').trim() !== image) throw new Error('Missing, stale or mismatched release approval evidence');
   checkPrivacy(source, evidence.privacyPolicySha256);
@@ -223,12 +239,14 @@ function validate(stateDirectory, slot, image, source, consentVersion) {
 try {
   const [command, ...args] = process.argv.slice(2);
   if (command === 'check-privacy' && args.length === 2) checkPrivacy(...args);
+  else if (command === 'check-waiver' && args.length === 1) checkWaiverReason(args[0]);
   else if (command === 'prepare-content' && args.length === 2) prepareContent(...args);
   else if (command === 'content-report' && args.length === 8) contentReport(...args);
   else if (command === 'content-evidence' && args.length === 3) {
     const evidence = contentEvidence(...args);
     process.stdout.write(`${evidence.contentImage} ${evidence.contentManifestSha256} ${evidence.contentPlanSha256}\n`);
   } else if (command === 'record' && args.length === 10) record(...args);
+  else if (command === 'record-owner-waiver' && args.length === 10) record(...args, true);
   else if (command === 'validate' && args.length === 5) validate(...args);
   else if (command === 'lead-id' && args.length === 0) {
     const response = parseJson(readFileSync(0, 'utf8'), 'persistent release lead response');

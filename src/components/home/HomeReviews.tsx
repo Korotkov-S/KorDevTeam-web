@@ -11,6 +11,7 @@ const feedback = recentReviews.find(review => review.id === "feedback")!;
 function HomeReview({ review, paragraphs = review.paragraphs }: { review: ClientReview; paragraphs?: string[] }) {
   return <article className="flex min-w-0 flex-col rounded-3xl border border-[color:color-mix(in_srgb,var(--public-ink)_14%,transparent)] bg-[var(--public-surface)] p-6 sm:p-8">
     <h3 className="text-xl font-semibold leading-snug tracking-tight">{review.title}</h3>
+    {review.project && <p className="mt-3 text-sm text-[var(--public-subtle)]">Проект: <Link to={review.project.href} className="font-semibold text-[var(--public-blue)] underline underline-offset-4">{review.project.name}</Link></p>}
     <blockquote className="my-5 space-y-4 text-base leading-7">
       {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
     </blockquote>
