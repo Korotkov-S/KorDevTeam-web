@@ -24,7 +24,9 @@ function Screenshot({ image, title }: { image: ReviewImage; title: string }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/75" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--public-surface)] p-5 text-[var(--public-ink)] shadow-2xl sm:p-8">
+        <Dialog.Content
+          onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setOpen(false); } }}
+          className="fixed left-1/2 top-1/2 z-[71] max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--public-surface)] p-5 text-[var(--public-ink)] shadow-2xl sm:p-8">
           <Dialog.Title className="pr-12 text-lg font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="mt-2 pr-8 text-sm leading-6 text-[var(--public-subtle)]">
             Скриншот сообщения. Текст также приведён на странице.

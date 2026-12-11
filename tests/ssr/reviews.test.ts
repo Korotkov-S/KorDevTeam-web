@@ -42,6 +42,9 @@ test("built reviews page keeps styles, fits mobile and desktop, and opens access
       }), true);
       assert.equal(await page.$eval('[role="dialog"] h2', el => el.textContent), "О сроках, понятном языке и доработках");
       if (screenshotDirectory) await page.screenshot({ path: path.join(screenshotDirectory, `review-dialog-${width}.png`) });
+      // A mounted portal is visible before Radix completes its focus/layer effects.
+      // Wait for keyboard focus, as a visitor would, before testing Escape.
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Закрыть скриншот");
       await page.keyboard.press("Escape");
       await page.waitForSelector('[role="dialog"]', { hidden: true });
       // Radix restores focus in its deferred close cleanup after the portal disappears.
