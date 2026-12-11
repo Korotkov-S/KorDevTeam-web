@@ -49,6 +49,7 @@ const articleMetadata = articleCatalogItem.extend({
   updatedDate: nonempty,
   coverUrl: z.string().default(""),
   imageUrls: z.array(z.string()).default([]),
+  preserveMarkdownBytes: z.boolean().default(false),
 }).passthrough();
 
 function assertUnique(values: readonly string[], code: string): void {
@@ -94,9 +95,10 @@ async function readMetadata(root: string): Promise<z.output<typeof articleCatalo
   }
 }
 
-async function readMarkdown(root: string, articleSlug: string): Promise<string> {
+async function readMarkdown(root: string, articleSlug: string, preserveBytes = false): Promise<string> {
   try {
-    return (await readFile(path.join(root, "public", "blog", `${articleSlug}.md`), "utf8")).trim();
+    const body = await readFile(path.join(root, "public", "blog", `${articleSlug}.md`), "utf8");
+    return preserveBytes ? body : body.trim();
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       throw new Error("article_source_markdown_missing", { cause: error });
@@ -123,7 +125,7 @@ export async function loadArticleSources(
     const publishedTimestamp = parseBlogDate(item.date);
     const updatedTimestamp = parseBlogDate(item.updatedDate);
     if (publishedTimestamp === null || updatedTimestamp === null) throw new Error("article_source_invalid");
-    const bodyMd = await readMarkdown(root, articleSlug);
+    const bodyMd = await readMarkdown(root, articleSlug, item.preserveMarkdownBytes);
     const h1 = bodyMd.match(/^#\s+(.+)$/m)?.[1]?.trim();
     if (!h1 || h1 !== item.title) throw new Error("article_source_invalid");
     const source: ArticleSource = {

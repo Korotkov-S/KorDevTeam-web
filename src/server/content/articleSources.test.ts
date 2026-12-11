@@ -122,6 +122,17 @@ test("all article sources include stable publication dates and every Russian cat
   assert.ok(sources.every(source => source.updatedAt.toISOString().endsWith("Z")));
 });
 
+test("an explicitly reconciled CMS article preserves Markdown bytes while legacy sources keep trimming", async t => {
+  const body = "# Описание бизнес-процессов\n\nПолный практический текст статьи.\n";
+  const exactRoot = await articleFixture([{ ...validMetadata, preserveMarkdownBytes: true }], body);
+  const legacyRoot = await articleFixture([validMetadata], body);
+  t.after(() => Promise.all([exactRoot, legacyRoot].map(root => rm(root, { recursive: true, force: true }))));
+  const [exact] = await loadArticleSources([validMetadata.slug], exactRoot);
+  const [legacy] = await loadArticleSources([validMetadata.slug], legacyRoot);
+  assert.equal(exact.bodyMd, body);
+  assert.equal(legacy.bodyMd, body.trim());
+});
+
 test("article source loader validates full fields only for requested legacy-catalog records", async t => {
   const root = await articleFixture(
     [validMetadata, {
