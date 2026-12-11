@@ -133,7 +133,8 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
   const isSystemsIntegration = serviceSlug === "integrations";
   const isAiAutomation = serviceSlug === "ai-automation";
   const isSupportDevelopment = serviceSlug === "additional-service";
-  const isWebsiteService = serviceSlug === "landing-development" || serviceSlug === "php-store-development";
+  const isCalculatorService = serviceSlug === "calculator-development";
+  const isWebsiteService = serviceSlug === "landing-development" || serviceSlug === "php-store-development" || isCalculatorService;
 
   const handlePrimaryCta = () => {
     track("service_cta_click", { path: pathname, ...(serviceSlug ? { serviceSlug } : {}) });
@@ -183,6 +184,17 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
             <span className="mr-3 text-[var(--public-violet)]">{number(index)}</span>{item}
           </li>)}
         </ul>
+        {service.relatedCases.length > 0 && <div data-service-proof className="relative mt-8 border-t border-black/10 pt-6 dark:border-white/10">
+          <p className="text-sm font-semibold text-[var(--public-subtle)]">Примеры выполненной работы</p>
+          <ul className="mt-4 grid gap-3 lg:grid-cols-3">
+            {service.relatedCases.slice(0, 3).map(project => <li key={project.slug}>
+              <Link to={`/cases/${project.slug}/`} className="block h-full rounded-2xl border border-border bg-white/65 p-5 transition hover:border-[var(--public-blue)] focus-visible:outline-2 focus-visible:outline-offset-4 dark:bg-white/[.05]">
+                <span className="font-semibold leading-6 text-[var(--public-blue)]">{project.title} ↗</span>
+                {project.result && <span className="mt-2 block text-sm leading-6 text-[var(--public-subtle)]">{project.result}</span>}
+              </Link>
+            </li>)}
+          </ul>
+        </div>}
       </Section>
     </ServiceSection>
 
@@ -200,7 +212,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                   ? "Когда компании нужна интеграция систем"
                   : isAiAutomation
                     ? "Когда компании нужна AI-автоматизация"
-                    : isSupportDevelopment ? "Когда сайту или веб-сервису нужна поддержка" : "Когда автоматизация принесёт результат"}
+                    : isSupportDevelopment ? "Когда сайту или веб-сервису нужна поддержка" : isCalculatorService ? "Когда бизнесу нужен калькулятор" : "Когда автоматизация принесёт результат"}
           description={service.readinessIntro ?? undefined}
         />
         <div className="mt-12"><ReadinessCriteria items={service.readiness} /></div>

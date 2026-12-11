@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { createHash } from "node:crypto";
 
 import {
   loadPortfolioSources,
@@ -113,6 +114,20 @@ test("public command excludes editorial evidence and legacy slugs", () => {
   assert.equal(command.payload.catalogOrder, 1);
   assert.equal(command.payload.catalogVisible, false);
   assert.doesNotMatch(JSON.stringify(command), /projects!A2:Z2|web-service/);
+});
+
+test("an exact reviewed public calculation never exempts other private material or changed text", () => {
+  const bodyMd = "Учебный пример, не финансовые данные клиента: 80 000 ₽ + 48 000 ₽ = 128 000 ₽.";
+  const publicBodyMoneyReviewSha256 = createHash("sha256").update(bodyMd).digest("hex");
+  const record = sourceFixture({ bodyMd, publicBodyMoneyReviewSha256 });
+  assert.doesNotThrow(() => validatePortfolioSources([record]));
+  assert.equal("publicBodyMoneyReviewSha256" in toPortfolioCommand(record), false);
+  assert.throws(() => validatePortfolioSources([{ ...record, bodyMd: bodyMd + " Бюджет клиента 300 000 ₽" }]), /portfolio_money_review_stale/);
+  assert.throws(() => validatePortfolioSources([{ ...record, excerpt: "Бюджет клиента 300 000 ₽" }]), /portfolio_private_data/);
+  for (const sensitive of ["finance@example.ru", "+7 999 123-45-67", "api_key: secret"]) {
+    const modifiedBody = `${bodyMd} ${sensitive}`;
+    assert.throws(() => validatePortfolioSources([{ ...record, bodyMd: modifiedBody, publicBodyMoneyReviewSha256: createHash("sha256").update(modifiedBody).digest("hex") }]), /portfolio_private_data/);
+  }
 });
 
 test("loader ignores nested directories and non-JSON files", async t => {

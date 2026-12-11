@@ -172,3 +172,63 @@ test('release gate records version 2 evidence bound to current content reports',
   assert.equal(evidence.contentManifestSha256, manifestChecksum);
   assert.equal(evidence.contentPlanSha256, planChecksum);
 });
+
+const waiver = {
+  RELEASE_FORM_SMOKE_OPT_IN: 'skip-test-lead-owner-approved',
+  RELEASE_FORM_SMOKE_WAIVER_REASON: 'Owner explicitly requested production deployment without another test lead in this chat.',
+};
+
+test('owner waiver records an untested form honestly and sends no lead request', t => {
+  const f = fixture(t);
+  assert.equal(f.run('deploy-slot', ['green', webImage, contentImage, manifestChecksum]).status, 0);
+  writeFileSync(`${f.dir}/requests`, '');
+  const gate = f.run('release-gate', ['green'], waiver);
+  assert.equal(gate.status, 0, gate.stderr);
+  assert.match(gate.stdout, /form test NOT RUN/);
+  const evidence = JSON.parse(readFileSync(`${f.dir}/state/release-gates/green.json`, 'utf8'));
+  assert.equal(evidence.version, 3);
+  assert.equal(evidence.leadId, undefined);
+  assert.deepEqual(evidence.formSmoke, { status: 'not_run', authorization: 'owner_explicit_no_test_lead', reason: waiver.RELEASE_FORM_SMOKE_WAIVER_REASON });
+  const requests = readFileSync(`${f.dir}/requests`, 'utf8');
+  assert.match(requests, /127\.0\.0\.1:8082/);
+  assert.match(requests, /https:\/\/example.com/);
+  assert.doesNotMatch(requests, /api\/leads|--request POST/);
+  const validate = () => spawnSync(process.execPath, ['scripts/release-boundary.mjs', 'validate', `${f.dir}/state`, 'green', webImage, path.join(root, 'src/routes/legal.tsx'), f.env.LEAD_CONSENT_VERSION], { encoding: 'utf8' });
+  const valid = validate();
+  assert.equal(valid.status, 0, valid.stderr);
+  const mutations = [
+    e => { e.createdAt = new Date(Date.now() - 3_700_000).toISOString(); },
+    e => { e.image = oldImage; },
+    e => { e.contentPlanSha256 = '9'.repeat(64); },
+    e => { e.slotRecordMtimeMs -= 1; },
+    e => { e.privacyPolicySha256 = '9'.repeat(64); },
+    e => { e.formSmoke.status = 'passed'; },
+    e => { e.formSmoke.authorization = 'inferred'; },
+    e => { delete e.formSmoke.reason; },
+    e => { e.leadId = '22222222-2222-4222-8222-222222222222'; },
+    e => { e.formSmoke.extra = true; },
+  ];
+  for (const mutate of mutations) {
+    const altered = structuredClone(evidence); mutate(altered);
+    writeFileSync(`${f.dir}/state/release-gates/green.json`, JSON.stringify(altered));
+    assert.notEqual(validate().status, 0, JSON.stringify(altered));
+  }
+});
+
+test('waiver requires an explicit valid reason and successful read-only smoke', t => {
+  for (const extra of [
+    { ...waiver, RELEASE_FORM_SMOKE_WAIVER_REASON: '' },
+    { ...waiver, RELEASE_FORM_SMOKE_WAIVER_REASON: 'too short' },
+    { ...waiver, RELEASE_FORM_SMOKE_WAIVER_REASON: 'Invalid multiline authorization\nreason' },
+    { ...waiver, FAIL_LOCAL: '1' },
+    { ...waiver, RELEASE_FORM_SMOKE_OPT_IN: 'skip' },
+  ]) {
+    const f = fixture(t);
+    assert.equal(f.run('deploy-slot', ['green', webImage, contentImage, manifestChecksum]).status, 0);
+    writeFileSync(`${f.dir}/requests`, '');
+    const gate = f.run('release-gate', ['green'], extra);
+    assert.notEqual(gate.status, 0);
+    assert.equal(existsSync(`${f.dir}/state/release-gates/green.json`), false);
+    assert.doesNotMatch(readFileSync(`${f.dir}/requests`, 'utf8'), /api\/leads|--request POST/);
+  }
+});

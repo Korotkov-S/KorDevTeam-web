@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 test("website services show their offer directly without automation copy or a collapsed body", () => {
-  for (const slug of ["landing-development", "php-store-development"]) {
+  for (const slug of ["landing-development", "php-store-development", "calculator-development"]) {
     render(<MemoryRouter><ServicePage pathname={`/services/${slug}/`} service={serviceView({
       h1: "Работы по сайту", benefits: [{ title: "Проверенный сценарий", description: "Согласованный результат" }],
       bodyMd: "## Условия доработки\n\nСостав и оценка конкретной задачи.",
@@ -75,6 +75,19 @@ test("website services show their offer directly without automation copy or a co
     assert.equal(screen.getByRole("heading", { name: "Условия доработки" }).closest("details"), null);
     cleanup();
   }
+});
+
+test("calculator service shows relevant readiness and real project evidence near the offer", () => {
+  render(<MemoryRouter><ServicePage pathname="/services/calculator-development/" service={serviceView({
+    readiness: [{ title: "Расчёт повторяется", description: "Формула и правила известны менеджерам." }],
+    relatedCases: [{ slug: "stone-product-calculator", title: "Калькулятор изделий из камня", summary: "Расчёт по параметрам", result: "Согласованный расчёт по формуле", image: null, tags: [] }],
+  })} /></MemoryRouter>);
+  assert.ok(screen.getByRole("heading", { name: "Когда бизнесу нужен калькулятор" }));
+  const proof = document.querySelector("[data-service-proof]");
+  assert.ok(proof);
+  assert.equal(proof.querySelector("a")?.getAttribute("href"), "/cases/stone-product-calculator/");
+  assert.match(proof.textContent ?? "", /Согласованный расчёт по формуле/);
+  assert.ok(proof.closest('[data-service-section="hero"]'));
 });
 
 test("service page renders populated commercial blocks in their customer journey order", () => {

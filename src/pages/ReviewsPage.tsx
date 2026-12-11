@@ -45,6 +45,7 @@ function ReviewCard({ review }: { review: ClientReview }) {
     <article id={review.id} aria-labelledby={`${review.id}-title`}
       className="flex h-full min-w-0 flex-col rounded-3xl border border-[color:color-mix(in_srgb,var(--public-ink)_14%,transparent)] bg-[var(--public-surface)] p-6 sm:p-8">
       <h3 id={`${review.id}-title`} className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{review.title}</h3>
+      {review.project && <p className="mt-3 text-sm text-[var(--public-subtle)]">Проект: <Link to={review.project.href} className="font-semibold text-[var(--public-blue)] underline underline-offset-4">{review.project.name}</Link></p>}
       <blockquote className="my-6 space-y-4 text-base leading-7">
         {review.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       </blockquote>
@@ -78,7 +79,7 @@ export function ReviewsPage() {
       <Section id="messages" className="pt-8 lg:pt-10">
         <SectionHeading title="Из переписки с заказчиками" />
         <p className="mt-4 max-w-3xl text-sm leading-6 text-[var(--public-subtle)]">
-          Имена авторов, компании и даты сообщений на этих скриншотах не установлены. Орфографию и смысл сообщений сохраняем. В одном скриншоте выделены два фрагмента отзыва без служебной переписки.
+          Рядом с отзывами указаны проекты и ссылки на выполненную работу. Имена авторов и даты сообщений на исходных скриншотах не указаны. Орфографию и смысл сообщений сохраняем. В одном скриншоте выделены два фрагмента отзыва без служебной переписки.
         </p>
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
           {recentReviews.map(review => <ReviewCard key={review.id} review={review} />)}
