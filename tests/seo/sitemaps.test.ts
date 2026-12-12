@@ -7,7 +7,7 @@ import type { ContentEntry } from "../../src/server/content/service";
 export const expectedStaticDates = {
   "/": "2026-12-12T05:27:22.000Z",
   "/blog/": "2026-09-12T04:08:04.000Z",
-  "/services/": "2026-09-12T04:31:38.000Z",
+    "/services/": "2026-12-12T05:37:04.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
   "/reviews/": "2026-12-04T17:30:37.000Z",
   "/journal/": "2026-09-11T19:08:36.000Z",
