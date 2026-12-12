@@ -76,5 +76,5 @@ test("manifest command is deterministic and bound to the baked release SHA", asy
   assert.equal(report.ok, true);
   assert.equal(report.command, "manifest");
   assert.equal(report.releaseSha, releaseSha);
-  assert.deepEqual(report.counts, { article: 46, case: 23, service: 7, faq: 69 });
+  assert.deepEqual(report.counts, { article: 46, case: 23, service: 9, faq: 75 });
 });

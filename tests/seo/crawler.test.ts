@@ -62,6 +62,8 @@ test("live sitemaps are disjoint, use real record dates, exclude drafts/noindex,
     ["ai-automation", "Внедрение ИИ в бизнес-процессы"],
     ["additional-service", "Техническая поддержка и развитие"],
     ["mobile-app-development", "Разработка мобильных приложений"],
+    ["personal-account-development", "Разработка личного кабинета для сайта"],
+    ["website-virus-removal", "Удаление вирусов с сайта и восстановление после взлома"],
   ] as const) {
     const serviceDraft = await service.saveDraft({ kind: "service", slug, title, seoTitle: title, seoDescription: `${title}: описание опубликованной страницы и её метаданных.`, bodyMd: "## Описание услуги\nТекст услуги для проверки SSR.", payload: servicePayload }, actor);
     await service.publishEntry(serviceDraft.id, serviceDraft.version, actor);

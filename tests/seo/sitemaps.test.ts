@@ -5,7 +5,7 @@ import { buildPagesSitemap, buildBlogSitemap } from "../../src/server/seo/sitema
 import type { ContentEntry } from "../../src/server/content/service";
 
 export const expectedStaticDates = {
-  "/": "2026-12-04T19:26:15.000Z",
+  "/": "2026-12-12T05:27:22.000Z",
   "/blog/": "2026-09-12T04:08:04.000Z",
   "/services/": "2026-09-12T04:31:38.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
