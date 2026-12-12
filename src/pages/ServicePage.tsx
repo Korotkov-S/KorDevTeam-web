@@ -134,7 +134,9 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
   const isAiAutomation = serviceSlug === "ai-automation";
   const isSupportDevelopment = serviceSlug === "additional-service";
   const isCalculatorService = serviceSlug === "calculator-development";
-  const isWebsiteService = serviceSlug === "landing-development" || serviceSlug === "php-store-development" || isCalculatorService;
+  const isPersonalAccountService = serviceSlug === "personal-account-development";
+  const isVirusRemovalService = serviceSlug === "website-virus-removal";
+  const isWebsiteService = serviceSlug === "landing-development" || serviceSlug === "php-store-development" || isCalculatorService || isPersonalAccountService || isVirusRemovalService;
 
   const handlePrimaryCta = () => {
     track("service_cta_click", { path: pathname, ...(serviceSlug ? { serviceSlug } : {}) });
@@ -212,7 +214,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                   ? "Когда компании нужна интеграция систем"
                   : isAiAutomation
                     ? "Когда компании нужна AI-автоматизация"
-                    : isSupportDevelopment ? "Когда сайту или веб-сервису нужна поддержка" : isCalculatorService ? "Когда бизнесу нужен калькулятор" : "Когда автоматизация принесёт результат"}
+                    : isSupportDevelopment ? "Когда сайту или веб-сервису нужна поддержка" : isCalculatorService ? "Когда бизнесу нужен калькулятор" : isPersonalAccountService ? "Когда клиентам нужен личный кабинет" : isVirusRemovalService ? "Когда сайту нужна проверка на заражение" : "Когда автоматизация принесёт результат"}
           description={service.readinessIntro ?? undefined}
         />
         <div className="mt-12"><ReadinessCriteria items={service.readiness} /></div>
@@ -404,7 +406,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                       ? "Интеграция 1С, CRM, ERP, MES, сайтов и внешних сервисов"
                       : isAiAutomation
                         ? "Интеграция ИИ с 1С, CRM, ERP и корпоративными данными"
-                        : isSupportDevelopment ? "С какими платформами и инфраструктурой работаем" : "Встраиваем решение в ваш бизнес"}
+                        : isSupportDevelopment ? "С какими платформами и инфраструктурой работаем" : isVirusRemovalService ? "С чем работаем при восстановлении сайта" : "Встраиваем решение в ваш бизнес"}
             description={isSupportDevelopment
               ? "Поддерживаем готовые CMS и заказные веб-сервисы, разбираемся в приложении, базе данных, сервере и связанных бизнес-системах."
               : "Учитываем уже используемые сервисы и выбираем стек под задачу, поддержку и развитие продукта."}
@@ -511,7 +513,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
               ? "Что получает бизнес после запуска приложения"
               : isAiAutomation
                 ? "Что получает бизнес после внедрения ИИ"
-                : isSupportDevelopment ? "Что получает бизнес после стабилизации продукта" : "Что меняется после запуска"} />
+                : isSupportDevelopment || isVirusRemovalService ? "Что получает бизнес после стабилизации продукта" : "Что меняется после запуска"} />
         <div className="mt-12"><BlockList items={service.results} accent /></div>
       </Section>
     </ServiceSection>}
