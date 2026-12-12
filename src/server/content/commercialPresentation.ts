@@ -15,6 +15,7 @@ import type {
   ServicePageView,
 } from "./types";
 import { articleCoverFocusY, articlePresentation, legacyCaseContent } from "./presentation";
+import { blogMediaPath } from "../../../server/blog-media-paths.mjs";
 
 const ctaTypes = new Set<CtaType>(["form", "telegram", "email", "phone"]);
 
@@ -102,6 +103,13 @@ function asset(value: unknown, media: MediaPresentationMap): ResolvedMediaAsset 
   return media[id] ?? (id.startsWith("media:") ? media[id.slice(6)] ?? null : null);
 }
 
+function caseAsset(value: unknown, media: MediaPresentationMap): ResolvedMediaAsset | null {
+  const resolved = asset(value, media);
+  if (!resolved) return null;
+  const proxyPath = blogMediaPath(resolved.src);
+  return proxyPath ? { ...resolved, src: proxyPath, srcSet: "" } : resolved;
+}
+
 function mediaRefs(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -135,8 +143,8 @@ export function serviceCard(entry: ContentEntry): ServiceCardView {
 export function caseCard(entry: ContentEntry, media: MediaPresentationMap = {}, viewCount?: string | null): CaseCardView {
   const screenshots = mediaRefs(entry.payload.screenshots);
   const results = blocks(entry.payload.results);
-  const image = screenshots.map(id => asset(id, media)).find((value): value is ResolvedMediaAsset => value !== null)
-    ?? asset(entry.ogMediaId, media)
+  const image = screenshots.map(id => caseAsset(id, media)).find((value): value is ResolvedMediaAsset => value !== null)
+    ?? caseAsset(entry.ogMediaId, media)
     ?? legacyImageAsset(entry, legacyCaseContent(entry, media).image, media);
   return {
     slug: entry.slug,
@@ -254,7 +262,7 @@ export function commercialCasePage(
 ): CommercialCaseView {
   const legacy = legacyCaseContent(entry, media);
   const screenshots = mediaRefs(entry.payload.screenshots)
-    .map(reference => asset(reference, media))
+    .map(reference => caseAsset(reference, media))
     .filter((value): value is ResolvedMediaAsset => value !== null);
   const legacyImage = legacyImageAsset(entry, legacy.image, media);
   if (!screenshots.length && legacyImage) screenshots.push(legacyImage);

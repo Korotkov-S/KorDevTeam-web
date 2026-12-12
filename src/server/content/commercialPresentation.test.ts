@@ -138,6 +138,31 @@ test("case card never invents an impact metric", () => {
   assert.doesNotMatch(JSON.stringify(view), /95%|8 недель|83%/);
 });
 
+test("CMS case covers and gallery use the existing same-origin media route", () => {
+  const previous = process.env.PUBLIC_MEDIA_BASE_URL;
+  process.env.PUBLIC_MEDIA_BASE_URL = "https://media.example.test/";
+  try {
+    const id = "00000000-0000-4000-8000-000000000099";
+    const key = `media/v1/aa/${"a".repeat(64)}/original.webp`;
+    const image = { id, src: `https://media.example.test/${key}`, srcSet: "https://media.example.test/640.webp 640w",
+      sizes: "100vw", alt: "Реальный интерфейс", decorative: false, width: 1568, height: 1003 };
+    const entry = caseFixture({ screenshots: [id, localCover] });
+    const media = { [id]: image };
+    assert.equal(caseCard(entry, media).image?.src, `/api/blog-media/${key}`);
+    assert.equal(caseCard(entry, media).image?.srcSet, "");
+    const gallery = commercialCasePage(entry, media).screenshots;
+    assert.equal(gallery[0]?.src, `/api/blog-media/${key}`);
+    assert.equal(gallery[0]?.alt, image.alt);
+    assert.equal(gallery[1]?.src, localCover.src);
+    assert.equal(caseCard({ ...entry, payload: {}, ogMediaId: id }, media).image?.src, `/api/blog-media/${key}`);
+    assert.equal(caseCard(entry, { [id]: { ...image, src: "https://other.example/original.webp" } }).image?.src, "https://other.example/original.webp");
+    assert.equal(image.srcSet, "https://media.example.test/640.webp 640w");
+  } finally {
+    if (previous === undefined) delete process.env.PUBLIC_MEDIA_BASE_URL;
+    else process.env.PUBLIC_MEDIA_BASE_URL = previous;
+  }
+});
+
 test("case card falls back to the migrated legacy body image", () => {
   const mediaId = "00000000-0000-4000-8000-000000000099";
   const entry = {
