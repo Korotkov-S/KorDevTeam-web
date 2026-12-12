@@ -15,6 +15,9 @@ export function PublicFooter(): React.JSX.Element {
           <p className="mt-4 max-w-md text-sm leading-6 text-[var(--public-subtle)]">
             Разрабатываем цифровые продукты, которые помогают бизнесу расти и работать проще.
           </p>
+          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--public-subtle)]">
+            Работаем удалённо с компаниями по всей России. Заключаем договор, ведём разработку и сопровождение независимо от региона клиента.
+          </p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[var(--public-blue)]">
             <a
               className="hover:text-[var(--public-violet)]"

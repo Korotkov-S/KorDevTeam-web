@@ -14,11 +14,15 @@
  * 2026-12-04T17:30:37Z (source content date, not an individual review date).
  * Home review section: d65dd2c481f91bae1ef456a5e89c413961f312d8,
  * 2026-12-04T19:26:15Z; excerpts and links to original screenshots added.
+ * Home support price: 7107985c4ee9fcd993c9fd3a2d9bc22b0724f668,
+ * 2026-12-12T05:27:22Z; owner-confirmed 44,000 RUB monthly minimum.
+ * Service catalog: 77063adbf83e07b7a563e1962269ab823539e0c1,
+ * 2026-12-12T05:37:04Z; two focused services added to the catalog.
  */
 export const staticContentDates: Readonly<Record<string, string>> = {
-  "/": "2026-12-04T19:26:15.000Z",
+  "/": "2026-12-12T05:27:22.000Z",
   "/blog/": "2026-09-12T04:08:04.000Z",
-  "/services/": "2026-09-12T04:31:38.000Z",
+  "/services/": "2026-12-12T05:37:04.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
   "/reviews/": "2026-12-04T17:30:37.000Z",
   "/journal/": "2026-09-11T19:08:36.000Z",

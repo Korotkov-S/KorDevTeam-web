@@ -34,6 +34,6 @@ test('actual content release image reads inputs and emits the same manifest unde
     const report = JSON.parse(result.stdout);
     assert.equal(report.ok, true);
     assert.equal(report.command, 'manifest');
-    assert.deepEqual(report.counts, { article: 46, case: 23, faq: 69, service: 7 });
+    assert.deepEqual(report.counts, { article: 46, case: 23, faq: 75, service: 9 });
   }
 });

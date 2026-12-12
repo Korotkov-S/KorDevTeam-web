@@ -23,12 +23,15 @@ test("blog pagination has a distinct canonical shared by metadata and structured
   assert.ok(buildRouteMeta({ ...input, pathname: "/blog/article/", paginationPage: 2 }).some(value => "rel" in value && value.rel === "canonical" && value.href === "https://kordev.team/blog/article/"));
 });
 
-test("structured data has article history and omits unknown business details", () => {
+test("structured data has article history and confirmed business location without invented details", () => {
   const nodes = buildStructuredData({ pathname: "/blog/example/", title: "Статья", description: "Описание", indexable: true, kind: "article", publishedAt: "2025-01-01T00:00:00.000Z", updatedAt: "2025-02-01T00:00:00.000Z" });
   const article = nodes.find(node => node["@type"] === "BlogPosting");
   assert.equal(article?.datePublished, "2025-01-01T00:00:00.000Z");
   assert.equal(article?.dateModified, "2025-02-01T00:00:00.000Z");
-  assert.doesNotMatch(JSON.stringify(nodes), /"(?:address|telephone|aggregateRating|price|priceRange)"/);
+  const organization = nodes.find(node => node["@type"] === "Organization");
+  assert.deepEqual(organization?.address, { "@type": "PostalAddress", addressCountry: "RU", addressLocality: "Владимир", streetAddress: "ул. Студёная Гора, 44А" });
+  assert.deepEqual(organization?.areaServed, { "@type": "Country", name: "Россия" });
+  assert.doesNotMatch(JSON.stringify(nodes), /"(?:telephone|aggregateRating|price|priceRange)"/);
 });
 
 test("service pages expose a Service entity tied to the canonical page and provider", () => {
