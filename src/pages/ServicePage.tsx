@@ -413,7 +413,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
           />
           <div className="grid gap-8 sm:grid-cols-2">
             {service.integrations.length > 0 && <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--public-violet)]">{isSupportDevelopment ? "Платформы и системы" : "Интеграции"}</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--public-violet)]">{isSupportDevelopment ? "Платформы и системы" : isVirusRemovalService ? "Системы и данные" : "Интеграции"}</h3>
               <ul className="mt-5 border-t border-[#b8c0dc] dark:border-white/20">{service.integrations.map(item => <li key={item} className="border-b border-[#b8c0dc] py-4 text-lg font-medium dark:border-white/20">{item}</li>)}</ul>
             </div>}
             {service.technologies.length > 0 && <div>

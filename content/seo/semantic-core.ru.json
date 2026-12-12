@@ -13,8 +13,8 @@
   {"queryText":"стоимость разработки CRM","targetPath":"/services/crm-development/","wordstatFrequency":17,"frequencyBand":"low","kind":"commercial","priority":100},
 
   {"queryText":"разработка веб сервиса","targetPath":"/services/web-services/","wordstatFrequency":474,"frequencyBand":"high","kind":"commercial","priority":100},
-  {"queryText":"разработка личного кабинета","targetPath":"/services/web-services/","wordstatFrequency":469,"frequencyBand":"high","kind":"commercial","priority":100},
-  {"queryText":"разработка личного кабинета сайта","targetPath":"/services/web-services/","wordstatFrequency":71,"frequencyBand":"medium","kind":"commercial","priority":100},
+  {"queryText":"разработка личного кабинета","targetPath":"/services/personal-account-development/","wordstatFrequency":469,"frequencyBand":"high","kind":"commercial","priority":100},
+  {"queryText":"разработка личного кабинета сайта","targetPath":"/services/personal-account-development/","wordstatFrequency":71,"frequencyBand":"medium","kind":"commercial","priority":100},
   {"queryText":"разработка B2B портала","targetPath":"/services/web-services/","wordstatFrequency":24,"frequencyBand":"low","kind":"commercial","priority":100},
   {"queryText":"веб приложение на заказ","targetPath":"/services/web-services/","wordstatFrequency":22,"frequencyBand":"low","kind":"commercial","priority":100},
 
@@ -42,7 +42,7 @@
   {"queryText":"развитие сайта","targetPath":"/services/additional-service/","wordstatFrequency":74,"frequencyBand":"medium","kind":"commercial","priority":100},
   {"queryText":"поддержка сайта WordPress","targetPath":"/services/additional-service/","wordstatFrequency":13,"frequencyBand":"low","kind":"commercial","priority":100},
   {"queryText":"защита сайта от DDoS","targetPath":"/services/additional-service/","wordstatFrequency":7,"frequencyBand":"low","kind":"commercial","priority":100},
-  {"queryText":"удалить вирус на сайте","targetPath":"/services/additional-service/","wordstatFrequency":116,"frequencyBand":"medium","kind":"commercial","priority":100},
+  {"queryText":"удалить вирус на сайте","targetPath":"/services/website-virus-removal/","wordstatFrequency":116,"frequencyBand":"medium","kind":"commercial","priority":100},
 
   {"queryText":"комментарии в мессенджере","targetPath":"/blog/max-comments-business-process/","wordstatFrequency":403,"frequencyBand":"medium","kind":"informational","priority":50},
   {"queryText":"визитки для бизнеса","targetPath":"/blog/offline-packaging-for-it-studio/","wordstatFrequency":207,"frequencyBand":"medium","kind":"informational","priority":50},
