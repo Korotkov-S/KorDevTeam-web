@@ -16,7 +16,7 @@ test("current sources produce a stable complete manifest", async () => {
 
   assert.equal(first.schemaVersion, 1);
   assert.equal(first.checksum, second.checksum);
-  assert.deepEqual(first.counts, { article: 46, case: 23, service: 7, faq: 69 });
+  assert.deepEqual(first.counts, { article: 46, case: 23, service: 9, faq: 75 });
   assert.deepEqual(first.items.map(item => item.key), [...first.items.map(item => item.key)].sort());
   assert.equal(new Set(first.items.map(item => item.key)).size, first.items.length);
 });
