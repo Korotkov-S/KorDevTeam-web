@@ -1,4 +1,5 @@
 import React from "react";
+import { stoneEstimatePath } from "../lib/stoneEstimate";
 import { Link } from "react-router-dom";
 import { MarkdownContent } from "../components/MarkdownContent";
 import { CaseCard } from "../components/public/CaseCard";
@@ -261,6 +262,7 @@ export function CommercialCasePage({ pathname, project, entryId, video }: {
             {project.technologies.length ? <div><h3 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Технологии</h3><TextList items={project.technologies} /></div> : null}
           </div> : null}
           {project.bodyMd.trim() ? <MarkdownContent markdown={project.bodyMd} media={project.media} proseClassName="mt-12" /> : null}
+          {project.slug === "stone-product-calculator" && <Link to={stoneEstimatePath} className="mt-7 inline-flex min-h-11 items-center font-semibold text-[var(--public-blue)] underline underline-offset-4">Попробовать демонстрационный расчёт</Link>}
         </StorySection>
       </CaseSection> : null}
 

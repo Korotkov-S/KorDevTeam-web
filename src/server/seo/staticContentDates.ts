@@ -25,6 +25,7 @@ export const staticContentDates: Readonly<Record<string, string>> = {
   "/services/": "2026-12-12T05:37:04.000Z",
   "/cases/": "2026-09-12T04:31:38.000Z",
   "/reviews/": "2026-12-04T17:30:37.000Z",
+  "/tools/kalkulyator-izdeliy-iz-kamnya/": "2026-12-13T10:37:16.808Z",
   "/journal/": "2026-09-11T19:08:36.000Z",
   "/journal/issue-0/": "2026-09-11T19:08:36.000Z",
   "/video/": "2026-09-11T19:08:36.000Z",

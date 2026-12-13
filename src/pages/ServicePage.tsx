@@ -1,4 +1,5 @@
 import React from "react";
+import { stoneEstimatePath } from "../lib/stoneEstimate";
 import { Link } from "react-router-dom";
 import { MarkdownContent } from "../components/MarkdownContent";
 import { CaseCard } from "../components/public/CaseCard";
@@ -165,6 +166,7 @@ export function ServicePage({ pathname, service }: { pathname: string; service: 
                 className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--public-blue)] px-7 py-3 text-sm font-semibold text-[var(--public-action-foreground)] transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--public-violet)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--public-blue)]"
               >Обсудить задачу <span aria-hidden="true" className="ml-3">↗</span></a>
               <a href="#process" className="inline-flex min-h-12 items-center border-b border-current px-1 text-sm font-semibold">Посмотреть процесс ↓</a>
+              {isCalculatorService && <Link to={stoneEstimatePath} className="inline-flex min-h-12 items-center px-1 text-sm font-semibold text-[var(--public-blue)] underline underline-offset-4">Попробовать расчёт</Link>}
             </div>
           </div>
 
