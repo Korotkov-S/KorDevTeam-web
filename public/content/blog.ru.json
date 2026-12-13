@@ -1019,7 +1019,7 @@
     ],
     "excerpt": "Как автоматизация бизнес-процессов снижает ручную работу, ошибки и потери заявок: CRM, интеграции, рассылки и примеры внедрения.",
     "date": "15 октября 2025",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T10:40:13.230Z",
     "readTime": "9 мин",
     "tags": [
       "автоматизация бизнес-процессов",
@@ -1035,7 +1035,8 @@
       "business-processes-before-automation",
       "business-automation-without-custom-development",
       "stone-calculator-automation"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "nodejs-microservices",
@@ -1105,7 +1106,7 @@
     ],
     "excerpt": "Как ускорить и оптимизировать WordPress-сайт: производительность, SEO, изображения, кэширование, безопасность и техническая поддержка.",
     "date": "10 октября 2025",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T10:40:13.054Z",
     "readTime": "8 мин",
     "tags": [
       "оптимизация WordPress-сайта",
@@ -1120,7 +1121,8 @@
       "krasotulya-telegram-138",
       "krasotulya-telegram-130",
       "technical-support-debt-time-tracking"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "laravel-api-development",
@@ -1163,7 +1165,7 @@
     ],
     "excerpt": "Чем публичный калькулятор отличается от рабочего места менеджера: параметры, формулы, версии цен, CRM, тестирование и реальный сервис расчёта изделий из камня.",
     "date": "2 октября 2025",
-    "updatedDate": "2026-12-13T05:10:49.385Z",
+    "updatedDate": "2026-12-13T10:40:12.682Z",
     "readTime": "8 мин",
     "tags": [
       "калькулятор стоимости на сайте",
