@@ -59,13 +59,13 @@
     "slug": "ai-ops-business-automation-audit",
     "lang": "ru",
     "title": "Технический аудит сайта и автоматизации: что проверить после изменений с ИИ",
-    "seoTitle": "Технический аудит сайта и автоматизации",
-    "seoDescription": "Что входит в технический аудит сайта, интеграций и AI-автоматизации: критические сценарии, доступы, резервные копии, мониторинг, SEO и план исправлений.",
+    "seoTitle": "Аудит сайта после изменений с ИИ: формы, интеграции и восстановление",
+    "seoDescription": "Как проверить работу сайта и автоматизации после изменений с ИИ: заявки, API, доступы, резервное восстановление и критерии приёмки исправлений.",
     "coverUrl": "",
     "imageUrls": [],
-    "excerpt": "Практический чек-лист технического аудита сайта, интеграций и AI-функций: от сквозной проверки заявок до резервного восстановления и плана исправлений.",
+    "excerpt": "Эксплуатационный аудит сайта после быстрых изменений с ИИ: как проверить заявки, обмен данными, доступы, восстановление и выпуск исправлений.",
     "date": "17 августа 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:44.347Z",
     "readTime": "10 мин",
     "tags": [
       "Технический аудит",
@@ -80,7 +80,8 @@
       "ai-business-strategy-without-hype",
       "krasotulya-telegram-116",
       "business-automation-without-custom-development"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "long-b2b-sales-cycle-crm",
@@ -195,9 +196,9 @@
   {
     "slug": "offline-packaging-for-it-studio",
     "lang": "ru",
-    "title": "Визитки для бизнеса в 2026 году: как связать офлайн-контакт с сайтом и CRM",
-    "seoTitle": "Визитки для бизнеса: QR-код, сайт и CRM",
-    "seoDescription": "Как сделать визитку для бизнеса: что разместить, куда вести QR-код, как связать офлайн-контакт с сайтом и CRM и измерить результат.",
+    "title": "Визитка с QR-кодом: путь от офлайн-встречи до заявки в CRM",
+    "seoTitle": "QR-код на визитке: переход на сайт, заявка и учёт в CRM",
+    "seoDescription": "Как связать визитку с сайтом и CRM: подходящая страница перехода, источник обращения, контакт и следующий шаг после офлайн-встречи.",
     "coverUrl": "/blog/media/korotkovsStudio/1112-01.jpg",
     "imageUrls": [
       "/blog/media/korotkovsStudio/1112-01.jpg",
@@ -206,7 +207,7 @@
     ],
     "excerpt": "Как превратить визитку с QR-кодом в измеримый путь от офлайн-встречи до сайта, заявки и следующего действия в CRM.",
     "date": "1 июля 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:48.619Z",
     "readTime": "7 мин",
     "tags": [
       "Визитки",
@@ -222,7 +223,8 @@
       "krasotulya-telegram-111",
       "long-b2b-sales-cycle-crm",
       "argumentation-guide"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "ai-business-strategy-without-hype",
@@ -281,16 +283,16 @@
   {
     "slug": "krasotulya-telegram-139",
     "lang": "ru",
-    "title": "Мобильная CRM для малого бизнеса: как связать приложение, инфраструктуру и модули",
-    "seoTitle": "Мобильная CRM для малого бизнеса: архитектура",
-    "seoDescription": "Как спроектировать мобильную CRM для малого бизнеса: ключевые сценарии, API, инфраструктура, синхронизация, безопасность и подключаемые модули.",
+    "title": "Как спроектировать мобильную CRM: сценарии, API и инфраструктура",
+    "seoTitle": "Проектирование мобильной CRM: сценарии, API и инфраструктура",
+    "seoDescription": "Что предусмотреть при разработке мобильной CRM: задачи на телефоне, API, уведомления, синхронизация, безопасность и модульная архитектура.",
     "coverUrl": "/blog/media/krasatulaCRM/139-photo-1.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/139-photo-1.jpg"
     ],
     "excerpt": "На примере развития Krasotula CRM разбираем мобильные сценарии, API, инфраструктуру, безопасность и модульную архитектуру продукта.",
     "date": "18 июня 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:48.335Z",
     "readTime": "9 мин",
     "tags": [
       "Мобильная CRM",
@@ -306,21 +308,22 @@
       "react-native-best-practices",
       "krasotulya-telegram-140",
       "krasotulya-telegram-108"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-138",
     "lang": "ru",
     "title": "Почему сайт не открывается у части пользователей: диагностика DNS, сети и сервера",
-    "seoTitle": "Почему сайт не открывается: DNS и сеть",
-    "seoDescription": "Что проверить, если сайт не открывается у части пользователей: сервер, DNS, HTTPS, CDN, маршруты провайдеров, ТСПУ и данные для технической поддержки.",
+    "seoTitle": "Сайт не открывается у части пользователей: как найти причину",
+    "seoDescription": "Диагностика сайта, недоступного в отдельных сетях: сравнение провайдеров, DNS, HTTPS, CDN, маршрута и журналов сервера. Что передать поддержке.",
     "coverUrl": "/blog/covers/network-routes-availability.jpg",
     "imageUrls": [
       "/blog/covers/network-routes-availability.jpg"
     ],
     "excerpt": "Пошаговая диагностика ситуации, когда сайт работает в одной сети, но недоступен у другого провайдера, оператора или региона.",
     "date": "15 июня 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:47.930Z",
     "readTime": "8 мин",
     "tags": [
       "Сайт не открывается",
@@ -336,21 +339,22 @@
       "krasotulya-telegram-130",
       "wordpress-optimization",
       "technical-support-debt-time-tracking"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-130",
     "lang": "ru",
-    "title": "Проверка домена .RU, .РФ и .SU: владелец, Госуслуги, DNS и продление",
-    "seoTitle": "Проверка домена .RU, .РФ и .SU",
-    "seoDescription": "Что проверить владельцу домена .RU, .РФ или .SU: идентификация через Госуслуги, данные администратора, регистратор, продление, DNS, почта и доступы.",
+    "title": "Как проверить владельца домена, доступы, DNS и продление",
+    "seoTitle": "Проверка владельца домена, доступов, DNS и срока продления",
+    "seoDescription": "Что проверить в управлении доменом компании: администратор, регистратор, доступы, срок продления, DNS и корпоративная почта.",
     "coverUrl": "/blog/media/krasatulaCRM/130-photo-1.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/130-photo-1.jpg"
     ],
     "excerpt": "Актуальный чек-лист после изменений 1 сентября 2026 года: идентификация администратора, регистратор, продление, DNS, почта и восстановление доступа.",
     "date": "10 июня 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:47.599Z",
     "readTime": "8 мин",
     "tags": [
       "Домены",
@@ -367,7 +371,8 @@
       "krasotulya-telegram-138",
       "wordpress-optimization",
       "technical-support-debt-time-tracking"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-122",
@@ -490,16 +495,16 @@
   {
     "slug": "krasotulya-telegram-118",
     "lang": "ru",
-    "title": "Автопостинг в социальные сети: как настроить контент-план, согласование и контроль публикаций",
-    "seoTitle": "Автопостинг в социальные сети: настройка",
-    "seoDescription": "Как настроить автопостинг в социальные сети: контент-план, версии для площадок, согласование, отложенная публикация, контроль ошибок и связь с CRM.",
+    "title": "Автопостинг в CRM: контент-план, согласование и контроль публикаций",
+    "seoTitle": "Автопостинг в CRM: контент-план, согласование и проверка публикаций",
+    "seoDescription": "Как организовать автопостинг в CRM: версии для площадок, согласование, отложенная публикация, контроль ошибок и передача обращений.",
     "coverUrl": "/blog/media/krasatulaCRM/118-video-1-thumb.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/118-video-1-thumb.jpg"
     ],
     "excerpt": "Практический процесс автопостинга: контент-план, адаптация публикаций, согласование, проверка ошибок и передача реакции аудитории в CRM.",
     "date": "27 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:47.309Z",
     "readTime": "7 мин",
     "tags": [
       "Автопостинг",
@@ -515,7 +520,8 @@
       "telegram-broadcast-automation",
       "krasotulya-problem-4-email-campaigns",
       "krasotulya-telegram-108"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-117",
@@ -548,16 +554,16 @@
   {
     "slug": "krasotulya-telegram-116",
     "lang": "ru",
-    "title": "Конструктор чат-ботов: как спроектировать сценарий для Telegram, MAX и VK",
-    "seoTitle": "Конструктор чат-ботов для Telegram, MAX и VK",
-    "seoDescription": "Как спроектировать сценарий чат-бота: блоки, ветвления, передача оператору, интеграция с CRM, тестирование в Telegram, MAX и VK.",
+    "title": "Как спроектировать сценарий чат-бота: ветвления, CRM и оператор",
+    "seoTitle": "Сценарий чат-бота: ветвления, связь с CRM и передача оператору",
+    "seoDescription": "Как подготовить сценарий чат-бота: результат диалога, поля, ветвления, ошибки, передача сотруднику и проверка в Telegram, MAX и VK.",
     "coverUrl": "/blog/media/krasatulaCRM/116-video-1-thumb.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/116-video-1-thumb.jpg"
     ],
-    "excerpt": "Практическое проектирование чат-бота: цель сценария, вопросы и ветвления, передача оператору, связь с CRM и проверка в разных мессенджерах.",
+    "excerpt": "Практическое проектирование сценария чат-бота: результат диалога, ветвления, сбор данных, связь с CRM и своевременная передача сотруднику.",
     "date": "23 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:47.008Z",
     "readTime": "8 мин",
     "tags": [
       "Конструктор чат-ботов",
@@ -573,21 +579,22 @@
       "ai-business-strategy-without-hype",
       "ai-ops-business-automation-audit",
       "krasotulya-telegram-108"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-115",
     "lang": "ru",
-    "title": "Согласие на обработку персональных данных и рекламу: как оформить в CRM",
-    "seoTitle": "Согласие на персональные данные и рекламу в CRM",
-    "seoDescription": "Как разделить согласия на обработку персональных данных и рекламу, хранить версии и источники в CRM, обрабатывать отзыв и старую базу.",
+    "title": "Учёт согласий на персональные данные и рекламу в CRM",
+    "seoTitle": "Учёт согласий в CRM: версии документов, источники и отзыв",
+    "seoDescription": "Техническая организация согласий в CRM: отдельные цели, версия документа, источник подтверждения, отзыв и проверка перед рекламной отправкой.",
     "coverUrl": "/blog/media/krasatulaCRM/115-cover.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/115-cover.jpg"
     ],
     "excerpt": "Техническая модель согласий в CRM: отдельные цели, версии документов, подтверждение, отзыв, права сотрудников и проверка перед рассылкой.",
     "date": "22 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:46.755Z",
     "readTime": "8 мин",
     "tags": [
       "Персональные данные",
@@ -603,7 +610,8 @@
       "krasotulya-problem-4-email-campaigns",
       "telegram-broadcast-automation",
       "krasotulya-telegram-118"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-112",
@@ -639,16 +647,16 @@
   {
     "slug": "krasotulya-telegram-111",
     "lang": "ru",
-    "title": "Как организовать семинар и собрать заявки в CRM: практический план",
-    "seoTitle": "Как организовать семинар и собрать заявки в CRM",
-    "seoDescription": "Как организовать семинар: программа, регистрация, статусы участников, напоминания, список ожидания, follow-up и аналитика в CRM.",
+    "title": "Регистрация на семинар в CRM: напоминания и работа с участниками",
+    "seoTitle": "Регистрация на семинар в CRM: напоминания, статусы и follow-up",
+    "seoDescription": "Как организовать регистрацию участников семинара в CRM: форма, статусы, напоминания, список ожидания, follow-up и задачи менеджерам.",
     "coverUrl": "/blog/media/krasatulaCRM/111-photo-1.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/111-photo-1.jpg"
     ],
-    "excerpt": "Практический процесс семинара: цель, программа, регистрация, CRM-статусы, напоминания, работа в день события и follow-up после него.",
+    "excerpt": "Процесс регистрации и сопровождения участников семинара: форма, CRM-статусы, напоминания, действия в день события и следующий контакт.",
     "date": "16 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:46.585Z",
     "readTime": "8 мин",
     "tags": [
       "Организация семинара",
@@ -664,7 +672,8 @@
       "krasotulya-telegram-122",
       "offline-packaging-for-it-studio",
       "krasotulya-telegram-110"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-110",
@@ -700,15 +709,15 @@
     "slug": "krasotulya-telegram-109",
     "lang": "ru",
     "title": "Задачи в CRM: почему у каждой сделки должен быть следующий шаг",
-    "seoTitle": "Задачи в CRM и следующий шаг по сделке",
-    "seoDescription": "Как настроить задачи в CRM: следующий шаг по сделке, ответственный и срок, автоматические задачи, ежедневный экран и контроль руководителя.",
+    "seoTitle": "Следующий шаг по сделке в CRM: задача, срок и ответственный",
+    "seoDescription": "Как не терять сделки в CRM: фиксировать следующее действие, срок и ответственного, находить карточки без движения и проверять выполнение.",
     "coverUrl": "/blog/media/krasatulaCRM/109-photo-1.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/109-photo-1.jpg"
     ],
     "excerpt": "Правило следующего шага в CRM: конкретные задачи, сроки, ответственные, автоматические триггеры и аудит сделок без движения.",
     "date": "11 мая 2026",
-    "updatedDate": "2026-12-09T04:33:18.372Z",
+    "updatedDate": "2026-12-13T05:10:46.293Z",
     "readTime": "8 мин",
     "tags": [
       "Задачи в CRM",
@@ -724,7 +733,8 @@
       "long-b2b-sales-cycle-crm",
       "krasotulya-telegram-121",
       "krasotulya-telegram-110"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-108",
@@ -738,7 +748,7 @@
     ],
     "excerpt": "Единое окно мессенджеров в CRM: очередь обращений, клиент и сделка, передача диалога, аналитика ответов и особенности MAX, Telegram и VK.",
     "date": "5 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:46.128Z",
     "readTime": "8 мин",
     "tags": [
       "Мессенджеры в CRM",
@@ -754,7 +764,8 @@
       "krasotulya-telegram-116",
       "telegram-broadcast-automation",
       "krasotulya-telegram-140"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-telegram-107",
@@ -789,9 +800,9 @@
   {
     "slug": "krasotulya-telegram-105",
     "lang": "ru",
-    "title": "Канбан-доска и тайм-трекинг: как связать задачи, сделки и план-факт",
-    "seoTitle": "Канбан-доска, тайм-трекинг и план-факт",
-    "seoDescription": "Как связать канбан-доску с CRM: задачи из сделок, колонки и WIP, тайм-трекинг, план-факт, отчёты и автоматические переходы.",
+    "title": "Канбан в CRM: задачи из сделок, учёт времени и план-факт",
+    "seoTitle": "Канбан в CRM: задачи из сделок, тайм-трекинг и план-факт",
+    "seoDescription": "Как связать сделку, канбан-задачу и учёт времени: правила передачи работы, статусы, ответственные и отчёт по плановым и фактическим затратам.",
     "coverUrl": "/blog/media/krasatulaCRM/105-photo-1.jpg",
     "imageUrls": [
       "/blog/media/krasatulaCRM/105-photo-1.jpg",
@@ -799,7 +810,7 @@
     ],
     "excerpt": "Настройка связки CRM и канбана: передача задач из сделок, статусы, ограничение работы, тайм-трекинг, план-факт и полезные отчёты.",
     "date": "1 мая 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:45.846Z",
     "readTime": "9 мин",
     "tags": [
       "Канбан-доска",
@@ -815,7 +826,8 @@
       "krasotulya-telegram-119",
       "krasotulya-telegram-107",
       "technical-support-debt-time-tracking"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-online-booking",
@@ -908,16 +920,16 @@
   {
     "slug": "krasotulya-crm-launch",
     "lang": "ru",
-    "title": "Запуск CRM для малого бизнеса: от гипотезы до первых пользователей",
-    "seoTitle": "Запуск CRM для малого бизнеса: практический план",
-    "seoDescription": "Как запустить CRM для малого бизнеса: выбрать аудиторию, проверить гипотезу, собрать MVP, перенести данные, настроить роли, релизы и обратную связь.",
+    "title": "Запуск собственного CRM-продукта: опыт Krasotula",
+    "seoTitle": "Запуск собственного CRM-продукта: гипотеза, MVP и первые пользователи",
+    "seoDescription": "Опыт запуска Krasotula как собственного продукта: аудитория, гипотеза, минимальный сценарий, роли, миграция, релизы и обратная связь.",
     "coverUrl": "/blog/covers/krasotulya-crm-launch.jpg",
     "imageUrls": [
       "/blog/covers/krasotulya-crm-launch.jpg"
     ],
-    "excerpt": "Опыт запуска Krasotula CRM: целевая аудитория, продуктовая гипотеза, минимальный процесс, миграция данных, роли, релизы и метрики первых пользователей.",
+    "excerpt": "Как запускали собственный CRM-продукт Krasotula: от гипотезы и первого сценария до ролей, миграции данных и обратной связи пользователей.",
     "date": "24 января 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:45.506Z",
     "readTime": "7 мин",
     "tags": [
       "CRM для малого бизнеса",
@@ -932,7 +944,8 @@
       "krasotulya-telegram-140",
       "krasotulya-landing-launch",
       "crm-implementation"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-problem-1-data-fragmentation",
@@ -1140,15 +1153,15 @@
     "slug": "stone-calculator-automation",
     "lang": "ru",
     "title": "Калькулятор стоимости на сайте: как автоматизировать расчет заявки и сметы",
-    "seoTitle": "Калькулятор стоимости на сайте",
-    "seoDescription": "Как спроектировать калькулятор стоимости на сайте и внутренний расчётный сервис: формулы, цены, CRM, смета, тесты и реальный кейс изделий из камня.",
+    "seoTitle": "Проектирование калькулятора стоимости для сайта и сметы",
+    "seoDescription": "Как спроектировать калькулятор стоимости: входные параметры, формулы, версии цен, смета, документы, передача заявки в CRM и контрольные расчёты.",
     "coverUrl": "/blog/covers/stone-calculator-automation.jpg",
     "imageUrls": [
       "/blog/covers/stone-calculator-automation.jpg"
     ],
     "excerpt": "Чем публичный калькулятор отличается от рабочего места менеджера: параметры, формулы, версии цен, CRM, тестирование и реальный сервис расчёта изделий из камня.",
     "date": "2 октября 2025",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:49.385Z",
     "readTime": "8 мин",
     "tags": [
       "калькулятор стоимости на сайте",
@@ -1163,7 +1176,8 @@
       "business-processes-before-automation",
       "business-automation",
       "business-automation-without-custom-development"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "telegram-broadcast-automation",
@@ -1284,16 +1298,16 @@
   {
     "slug": "sims-dynasty-tree-platform",
     "lang": "ru",
-    "title": "Разработка сервиса генеалогического древа: данные, редактор и приватность",
-    "seoTitle": "Разработка сервиса генеалогического древа",
-    "seoDescription": "Как разработать сервис генеалогического древа: модель связей, интерактивный редактор, импорт, приватность и подписка.",
+    "title": "Как спроектировать сервис генеалогического древа: связи и редактор",
+    "seoTitle": "Проектирование сервиса генеалогического древа: связи и редактор",
+    "seoDescription": "Архитектура сервиса генеалогического древа на примере Sims Dynasty Tree: модель связей, интерактивный редактор, импорт, приватность и подписка.",
     "coverUrl": "/blog/covers/sims-dynasty-tree-platform.jpg",
     "imageUrls": [
       "/blog/covers/sims-dynasty-tree-platform.jpg"
     ],
     "excerpt": "Как спроектировать сервис генеалогического древа: модель связей, интерактивный редактор, импорт, публичный доступ и подписка.",
     "date": "23 декабря 2025",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-13T05:10:49.015Z",
     "readTime": "9 мин",
     "tags": [
       "Генеалогическое древо",
@@ -1308,7 +1322,8 @@
       "harmonize-me-platform",
       "nodejs-microservices",
       "react-native-best-practices"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "harmonize-me-platform",

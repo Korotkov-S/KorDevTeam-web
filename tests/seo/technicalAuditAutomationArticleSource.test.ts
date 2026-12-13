@@ -14,10 +14,10 @@ test("technical audit guide covers the complete operating contour and actionable
 
   assert.ok(record);
   assert.equal(record.title, title);
-  assert.equal(record.seoTitle, "Технический аудит сайта и автоматизации");
-  assert.equal(record.seoDescription, "Что входит в технический аудит сайта, интеграций и AI-автоматизации: критические сценарии, доступы, резервные копии, мониторинг, SEO и план исправлений.");
+  assert.equal(record.seoTitle, "Аудит сайта после изменений с ИИ: формы, интеграции и восстановление");
+  assert.equal(record.seoDescription, "Как проверить работу сайта и автоматизации после изменений с ИИ: заявки, API, доступы, резервное восстановление и критерии приёмки исправлений.");
   assert.equal(record.date, "17 августа 2026");
-  assert.equal(record.updatedDate, "25 сентября 2026");
+  assert.match(record.updatedDate, /^2026-12-13T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   assert.equal(record.readTime, "10 мин");
   assert.equal(record.coverUrl, "");
   assert.deepEqual(record.imageUrls, []);
