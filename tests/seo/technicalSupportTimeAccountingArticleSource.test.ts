@@ -14,10 +14,10 @@ test("technical support guide connects task evidence, hour limits and payment co
 
   assert.ok(record);
   assert.equal(record.title, title);
-  assert.equal(record.seoTitle, "Учёт часов технической поддержки сайта");
-  assert.equal(record.seoDescription, "Как организовать техническую поддержку сайта: пакет часов, Kanban-доска, ежедневные статусы, согласование перерасхода, отчёт, документы и контроль оплаты.");
+  assert.equal(record.seoTitle, "Как учитывать часы технической поддержки сайта: пример отчёта");
+  assert.equal(record.seoDescription, "Что включить в отчёт по техподдержке сайта: согласованные и фактические часы, результат задачи, остаток пакета и правила согласования перерасхода.");
   assert.equal(record.date, "2026-08-31T00:00:00.000Z");
-  assert.equal(record.updatedDate, "2026-10-27T18:40:42.718Z");
+  assert.equal(record.updatedDate, "2026-12-13T10:22:09.027Z");
   assert.equal(record.readTime, "10 мин");
   assert.equal(record.coverUrl, "");
   assert.deepEqual(record.imageUrls, []);
