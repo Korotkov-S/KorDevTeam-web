@@ -21,6 +21,7 @@ const headings = [
   "Что передать команде разработки",
   "Типичные ошибки",
   "Чек-лист готовности процесса к автоматизации",
+  "Как выбрать, что именно автоматизировать",
   "Что делать дальше",
 ];
 test("curated business-process article satisfies its SEO source contract", async () => {
@@ -34,7 +35,7 @@ test("curated business-process article satisfies its SEO source contract", async
   assert.equal(record.seoTitle, seoTitle);
   assert.equal(record.seoDescription, seoDescription);
   assert.equal(record.excerpt, excerpt);
-  assert.equal(record.updatedDate, "24 сентября 2026");
+  assert.equal(record.updatedDate, "2026-12-13T10:28:10.817Z");
   assert.equal(record.readTime, "11 мин");
   assert.equal(record.coverUrl, "");
   assert.deepEqual(record.imageUrls, []);
