@@ -2,6 +2,8 @@ import React from "react";
 import { stoneEstimatePath } from "../lib/stoneEstimate";
 import { Link } from "react-router-dom";
 import { MarkdownContent } from "../components/MarkdownContent";
+import { EditorialCalculator } from "../components/EditorialCalculator";
+import { groupTourCalculation } from "../lib/editorialCalculators";
 import { CaseCard } from "../components/public/CaseCard";
 import { CaseVideo } from "../components/public/CaseVideo";
 import { LeadCtaSection } from "../components/public/LeadCtaSection";
@@ -171,14 +173,16 @@ function CaseScreenshotSlider({ images, heading }: { images: CommercialCaseView[
 export function CommercialCasePage({ pathname, project, entryId, video }: {
   pathname: string; project: CommercialCaseView; entryId?: string; video?: { start: number | null } | null;
 }) {
+  const isGroupTourCase = project.slug === "tbi-group-tour-service";
   const hasProblem = Boolean(project.problem) || project.constraints.length > 0;
-  const hasSolution = Boolean(project.solution || project.architecture || project.bodyMd.trim())
+  const hasSolution = isGroupTourCase || Boolean(project.solution || project.architecture || project.bodyMd.trim())
     || project.integrations.length > 0 || project.technologies.length > 0 || project.features.length > 0;
   const index = [
     video ? ["Видео", "#case-video"] : project.screenshots.length ? ["Интерфейс", "#case-screenshots"] : null,
     hasProblem ? ["Задача", "#case-problem"] : null,
     project.results.length ? ["Результаты", "#case-results"] : null,
     hasSolution ? ["Решение", "#case-solution"] : null,
+    isGroupTourCase ? ["Калькулятор тура", `#${groupTourCalculation.id}`] : null,
     project.stages.length ? ["Этапы", "#case-stages"] : null,
     project.team.length ? ["Команда", "#case-team"] : null,
   ].filter((item): item is string[] => Boolean(item));
@@ -261,6 +265,7 @@ export function CommercialCasePage({ pathname, project, entryId, video }: {
             {project.integrations.length ? <div><h3 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Интеграции</h3><TextList items={project.integrations} /></div> : null}
             {project.technologies.length ? <div><h3 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Технологии</h3><TextList items={project.technologies} /></div> : null}
           </div> : null}
+          {isGroupTourCase && <div className="mt-10"><EditorialCalculator model={groupTourCalculation} /></div>}
           {project.bodyMd.trim() ? <MarkdownContent markdown={project.bodyMd} media={project.media} proseClassName="mt-12" /> : null}
           {project.slug === "stone-product-calculator" && <Link to={stoneEstimatePath} className="mt-7 inline-flex min-h-11 items-center font-semibold text-[var(--public-blue)] underline underline-offset-4">Попробовать демонстрационный расчёт</Link>}
         </StorySection>
