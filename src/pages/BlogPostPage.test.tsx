@@ -44,6 +44,36 @@ afterEach(cleanup);
 test("article detail renders its supplied count and preserves its factual body", () => {
   render(<MemoryRouter initialEntries={["/blog/a/"]}><BlogPostPage article={{ title: "Article", excerpt: "Lead", bodyMd: "Сохранённый текст статьи", tags: [], readTime: "5 мин", coverUrl: "", imageUrls: [], category: null, viewCount: "21" }} category={null} relatedArticles={[]} /></MemoryRouter>);
   assert.ok(screen.getByLabelText("21 просмотр")); assert.ok(screen.getByText("Сохранённый текст статьи"));
+  assert.equal(screen.queryByRole("heading", { name: "Диагностика обмена заказами с 1С" }), null);
+});
+
+test("the 1C exchange article supplies all diagnostic steps and a downloadable checklist", () => {
+  render(
+    <MemoryRouter initialEntries={["/blog/1c-website-order-exchange-errors/"]}>
+      <Routes>
+        <Route path="/blog/:slug/" element={<BlogPostPage article={{
+          title: "Почему сайт и 1С расходятся по заказам",
+          excerpt: "Как разобрать ошибки обмена",
+          bodyMd: "## Сначала определите само расхождение",
+          readTime: "8 мин",
+          tags: [],
+          coverUrl: "",
+          imageUrls: [],
+          category: null,
+        }} category={null} relatedArticles={[]} />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  const diagnostic = screen.getByRole("region", { name: "Диагностика обмена заказами с 1С" });
+  const scenarios = [...diagnostic.querySelectorAll("details")];
+  assert.equal(scenarios.length, 4);
+  assert.ok(scenarios.every((scenario) => scenario.querySelectorAll("li").length === 3));
+
+  const download = screen.getByRole("link", { name: "Скачать шаблон сверки (CSV)" });
+  assert.equal(download.getAttribute("href"), "/downloads/1c-order-exchange-checklist.csv");
+  assert.ok(download.hasAttribute("download"));
+  assert.ok(screen.getByRole("heading", { name: "Сначала определите само расхождение" }));
 });
 
 test("article opens with a visible lead and a personal author byline", () => {

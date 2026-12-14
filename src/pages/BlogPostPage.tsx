@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { BlogPortraitVideo } from "../components/BlogPortraitVideo";
 import { extractBlogVideo } from "../lib/blogVideo";
 import { MarkdownContent } from "../components/MarkdownContent";
+import { OrderExchangeCheck } from "../components/OrderExchangeCheck";
 import { Button } from "../components/ui/button";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -284,6 +285,7 @@ export function BlogPostPage({
                     <BlogPortraitVideo video={article.videoSourceUrl ? { ...video, url: article.videoSourceUrl } : video} poster={coverUrl || imageUrls[0]} title={meta.title} orientation="landscape" />
                   </div>
                 ) : null}
+                {slug === "1c-website-order-exchange-errors" && <OrderExchangeCheck />}
                 <MarkdownContent markdown={content} media={article.media} itemProp="articleBody" proseClassName="article-prose" />
               </div>
 
