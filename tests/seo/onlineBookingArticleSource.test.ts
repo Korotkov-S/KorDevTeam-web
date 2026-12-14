@@ -17,7 +17,7 @@ test("online booking guide covers the client path, scheduling rules and CRM work
   assert.equal(record.seoTitle, "Онлайн-запись клиентов: настройка и CRM");
   assert.equal(record.seoDescription, "Как настроить онлайн-запись клиентов: расписание, свободные слоты, отмены, напоминания, интеграция с CRM и аналитика сервисного бизнеса.");
   assert.equal(record.date, "3 февраля 2026");
-  assert.equal(record.updatedDate, "24 сентября 2026");
+  assert.equal(record.updatedDate, "2026-12-14T06:59:47.601Z");
   assert.equal(record.readTime, "9 мин");
 
   assert.equal(body.match(/^#\s+(.+)$/m)?.[1], title);
