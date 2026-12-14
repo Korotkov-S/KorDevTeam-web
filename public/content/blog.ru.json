@@ -812,7 +812,7 @@
     ],
     "excerpt": "Настройка связки CRM и канбана: передача задач из сделок, статусы, ограничение работы, тайм-трекинг, план-факт и полезные отчёты.",
     "date": "1 мая 2026",
-    "updatedDate": "2026-12-13T05:10:45.846Z",
+    "updatedDate": "2026-12-14T06:59:48.182Z",
     "readTime": "9 мин",
     "tags": [
       "Канбан-доска",
@@ -843,7 +843,7 @@
     ],
     "excerpt": "Практическая настройка онлайн-записи: расписание и свободные слоты, отмены, напоминания, интеграция с CRM и контроль визитов.",
     "date": "3 февраля 2026",
-    "updatedDate": "24 сентября 2026",
+    "updatedDate": "2026-12-14T06:59:47.601Z",
     "readTime": "9 мин",
     "tags": [
       "онлайн-запись",
@@ -858,7 +858,8 @@
       "crm-implementation",
       "krasotulya-telegram-140",
       "krasotulya-problem-1-data-fragmentation"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "krasotulya-landing-launch",
@@ -1077,7 +1078,7 @@
     "imageUrls": [],
     "excerpt": "Практический план внедрения CRM: от обследования и переноса данных до пилота, обучения команды, приёмки и контроля после запуска.",
     "date": "12 октября 2025",
-    "updatedDate": "24 сентября 2026",
+    "updatedDate": "2026-12-14T06:59:47.926Z",
     "readTime": "11 мин",
     "tags": [
       "внедрение CRM",
@@ -1092,7 +1093,8 @@
       "krasotulya-problem-1-data-fragmentation",
       "krasotulya-telegram-121",
       "krasotulya-online-booking"
-    ]
+    ],
+    "preserveMarkdownBytes": true
   },
   {
     "slug": "wordpress-optimization",
