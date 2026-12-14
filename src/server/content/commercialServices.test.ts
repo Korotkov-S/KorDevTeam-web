@@ -120,7 +120,7 @@ test("commercial service sync publishes researched content and ordered internal 
     eq(contentEntries.slug, "crm-development"),
   ));
   assert.equal(crm.title, "Разработка CRM-системы на заказ");
-  assert.match(crm.seoDescription, /CRM.+бизнес/i);
+  assert.match(crm.seoDescription, /CRM под процессы компании/i);
   assert.equal(crm.version, 2);
   assert.ok(Array.isArray(crm.payload.readiness) && crm.payload.readiness.length >= 4);
   assert.ok(String(crm.bodyMd).length > 300);

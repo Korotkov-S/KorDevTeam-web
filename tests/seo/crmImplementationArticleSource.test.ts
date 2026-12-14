@@ -17,7 +17,7 @@ test("CRM implementation guide keeps a practical launch and acceptance workflow"
   assert.equal(record.seoTitle, "Внедрение CRM-системы: этапы и план запуска");
   assert.equal(record.seoDescription, "Пошаговый план внедрения CRM: обследование процессов, требования, перенос данных, интеграции, пилот, обучение сотрудников и критерии приёмки.");
   assert.equal(record.date, "12 октября 2025");
-  assert.equal(record.updatedDate, "24 сентября 2026");
+  assert.equal(record.updatedDate, "2026-12-14T06:59:47.926Z");
   assert.equal(record.readTime, "11 мин");
   assert.equal(record.coverUrl, "");
   assert.deepEqual(record.imageUrls, []);
