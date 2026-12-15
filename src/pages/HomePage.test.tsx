@@ -129,3 +129,14 @@ test("the first screen offers the presentation without mounting the full video b
   assert.equal(trigger.getAttribute("aria-haspopup"), "dialog");
   assert.equal(document.querySelector('video[src$="/kordev-outsourced-team-v4.mp4"]'), null);
 });
+
+test("only E015 has the one-off offer and retains a safe campaign URL at contact", () => {
+  const ad = "/?utm_source=vk&utm_medium=cpc&utm_campaign=e015&utm_content=one_team";
+  render(<MemoryRouter initialEntries={[ad + "&untrusted=private"]}><HomePage /></MemoryRouter>);
+  assert.match(document.body.textContent!, /Есть разовая задача/);
+  assert.doesNotMatch(document.getElementById("home-hero")!.textContent!, /44\s*000/);
+  assert.equal(screen.getByRole("link", {name:"Обсудить задачу", exact:true}).getAttribute("href"), ad + "#contact");
+  cleanup();
+  render(<MemoryRouter initialEntries={["/?utm_source=vk&utm_campaign=e015"]}><HomePage /></MemoryRouter>);
+  assert.match(document.getElementById("home-hero")!.textContent!, /44\s*000/);
+});

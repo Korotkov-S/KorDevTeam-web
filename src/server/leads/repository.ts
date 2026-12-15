@@ -1,3 +1,4 @@
+import { e015 } from "../../lib/e015";
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
 
@@ -246,6 +247,8 @@ export function createLeadRepository(db: Database, clock: LeadClock): LeadReposi
             lead: {
               name: lead.name, phone: lead.phone, phoneDigits: lead.phone.replace(/[^0-9]/g, ""),
               description: lead.description, consent: true, honeypot: "", pagePath: lead.pagePath, referrer: lead.referrer,
+              ...(Object.entries(e015).every(([key, expected]) => lead.utm[key] === expected)
+                ? { teamAd: true } : {}),
             },
             attachment: attachment ? {
               objectKey: attachment.objectKey, originalName: attachment.originalName,

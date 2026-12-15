@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowUpRight, LifeBuoy, PanelsTopLeft, Workflow } from "lucide-react";
-import { Link } from "react-router-dom";
+import { isTeamAd, e015Search } from "../../lib/e015";
+import { Link, useLocation } from "react-router-dom";
 import { Section } from "../public/Section";
 import { CtaLink } from "../public/CtaLink";
 import { HomePresentationVideo } from "./HomePresentationVideo";
@@ -37,6 +38,8 @@ const disciplines = [
 ] as const;
 
 export function HomeHero() {
+  const { pathname, search } = useLocation();
+  const fromAd = isTeamAd(pathname, search);
   return <>
     <Section id="home-hero" className="relative flex min-h-[calc(100dvh-var(--public-header-min-height))] flex-col items-center justify-center !py-8 text-center max-[360px]:!py-4 sm:!py-12 sm:[@media(max-height:700px)]:!py-6">
       <div className="flex items-start gap-2 sm:gap-3">
@@ -58,19 +61,19 @@ export function HomeHero() {
         Берём на себя разработку и поддержку сайта, мобильного приложения, 1С и Битрикс24.
       </p>
       <p className="mt-4 max-w-[42rem] text-pretty text-base leading-6 text-[var(--public-subtle)] max-[360px]:mt-3 max-[360px]:leading-5 sm:text-xl sm:leading-8">
-        Запускаем новые проекты, объединяем разные системы в одну и развиваем то, что уже работает.
+        {fromAd ? "Есть разовая задача? Опишите её. Предложим решение и оценим стоимость. Подключать ежемесячную поддержку для этого не нужно." : "Запускаем новые проекты, объединяем разные системы в одну и развиваем то, что уже работает."}
       </p>
 
-      <div className="mt-5 sm:mt-7 lg:absolute lg:right-10 lg:bottom-6 lg:mt-0 lg:text-right xl:bottom-10">
+      {!fromAd && <div className="mt-5 sm:mt-7 lg:absolute lg:right-10 lg:bottom-6 lg:mt-0 lg:text-right xl:bottom-10">
         <p className="text-sm leading-5 text-[var(--public-subtle)]">Сопровождение проектов</p>
         <p className="mt-1 text-xl font-semibold leading-tight text-[var(--public-ink)] sm:text-2xl">
           От 44 000 ₽ в месяц<sup>*</sup>
         </p>
         <small className="mt-1 block text-xs leading-5 text-[var(--public-subtle)]">* При заказе от 20 часов в месяц.</small>
-      </div>
+      </div>}
 
       <div className="mt-6 flex flex-wrap justify-center gap-3 max-[360px]:mt-4 max-[360px]:grid max-[360px]:w-full max-[360px]:grid-cols-2 max-[360px]:gap-2 max-[360px]:[&>a]:px-1 max-[360px]:[&>a]:text-xs sm:mt-8">
-        <CtaLink to="/#contact">Обсудить задачу</CtaLink>
+        <CtaLink to={fromAd ? "/" + e015Search + "#contact" : "/#contact"} eventName="service_cta_click">Обсудить задачу</CtaLink>
         <CtaLink to="/cases/" variant="secondary">Смотреть кейсы</CtaLink>
       </div>
     </Section>

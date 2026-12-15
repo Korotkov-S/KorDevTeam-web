@@ -256,3 +256,29 @@ test("a test sink observes instrumentation without creating a vendor queue", () 
   assert.deepEqual(events, ["form_open"]);
   assert.equal((window as AnalyticsWindow).ym, undefined);
 });
+
+test("E015 goals and Webvisor are consent gated and exclude arbitrary query data", () => {
+  const path = "/?utm_source=vk&utm_medium=cpc&utm_campaign=e015&utm_content=one_team";
+  const target = window as AnalyticsWindow;
+  dom.reconfigure({ url: "https://kordev.team" + path });
+  loadYandexMetrika(document);
+  assert.equal(typeof target.ym, "undefined");
+  setAnalyticsConsent(document, true);
+  loadYandexMetrika(document);
+  loadTopMailRu(document);
+  assert.equal((target.ym?.a?.[0]?.[2] as { webvisor: boolean }).webvisor, true);
+  assert.equal(target._tmr?.[0]?.url, path);
+  dom.reconfigure({ url: "https://kordev.team/#contact" });
+  trackPublicPageView({ path: "/" });
+  assert.equal(target.ym?.a?.at(-2)?.[1], "destruct");
+  assert.equal((target.ym?.a?.at(-1)?.[2] as { webvisor: boolean }).webvisor, false);
+  track("form_submit_success", { path: "/" });
+  assert.equal(target._tmr?.at(-1)?.goal, "form_submit_success");
+  assert.equal((target._tmr?.at(-1)?.params as {campaign:string}).campaign,"e015");
+  setAnalyticsConsent(document, false);
+  dom.reconfigure({ url: "https://kordev.team" + path + "&note=private" });
+  setAnalyticsConsent(document, true);
+  loadYandexMetrika(document);
+  assert.equal((target.ym?.a?.[0]?.[2] as {webvisor:boolean}).webvisor, false);
+  assert.doesNotMatch(JSON.stringify(target.ym?.a), /private/);
+});

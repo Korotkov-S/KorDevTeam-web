@@ -87,7 +87,7 @@ export default function App() {
         <PublicFooter />
       </ConsentShell>
       <ConsentBanner />
-      <AnalyticsScripts path={location.pathname} />
+      <AnalyticsScripts path={location.pathname + location.search} />
       </ContentViewsProvider>
     </ConsentProvider>
   );

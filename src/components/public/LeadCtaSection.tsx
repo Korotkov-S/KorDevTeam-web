@@ -60,6 +60,7 @@ export function LeadCtaSection({
               <a
                 href="https://max.ru/u/f9LHodD0cOJpymJqsmOnWwFeDCCZGy15ba7H_HhajC8Vnm6U12_ZrsEX8uY"
                 aria-label="Геннадий Коротков"
+                onClick={() => track("max_click", { path: pagePath })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border-b border-current"
