@@ -1,0 +1,63 @@
+name: Check latest release test delivery
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    concurrency:
+      group: kordevteam-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read only delivery status of the latest accepted smoke lead
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            bash -se <<'KORDEV_STATUS'
+            set -euo pipefail
+            source /etc/kordevteam/operations.env
+            cd /opt/kordevteam/current
+            source scripts/deploy-common.sh
+            slot="$(current_slot)"
+            gate="$DEPLOY_STATE_DIR/release-gates/$slot.json"
+            [[ -f "$gate" && ! -L "$gate" ]]
+            lead="$(node -e 'const x=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); if(x.version!==2 || x.slot!==process.argv[2]) process.exit(1); process.stdout.write(x.leadId)' "$gate" "$slot")"
+            [[ "$lead" =~ ^[0-9a-f-]{36}$ ]]
+            docker exec -i kordevteam-lead-worker node --input-type=module - "$lead" <<'JS'
+            import {Client} from 'pg';
+            const db = new Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:4000,statement_timeout:4000});
+            try {
+              await db.connect();
+              await db.query('BEGIN READ ONLY');
+              const {rows} = await db.query(`
+                SELECT j.channel, j.status, j.provider_attempt_count, j.next_attempt_at, j.delivered_at,
+                       CASE WHEN j.last_error_code IN ('crm_delivery_retry','crm_storage_retry','crm_invalid_response','crm_idempotency_window_expired') THEN j.last_error_code END AS error,
+                       j.response_metadata ? 'dealId' AS has_deal, j.response_metadata ? 'taskId' AS has_task
+                FROM lead_delivery_jobs j JOIN leads l ON l.id=j.lead_id
+                WHERE j.lead_id=$1::uuid AND l.page_path='/__release-smoke__/' AND l.name=$2
+                ORDER BY j.channel`,[process.argv[2],'РЕЛИЗНЫЙ ТЕСТ — НЕ ОБРАБАТЫВАТЬ']);
+              await db.query('COMMIT');
+              if (rows.length !== 2) throw Error();
+              for (const r of rows) console.log('Receipt', JSON.stringify({...r,next_attempt_at:r.status==='retry'?r.next_attempt_at:null}));
+              if (rows.some(r=>r.channel==='crm' && r.status==='retry')) {
+                // Connectivity only, never send a token, form fields or a second POST.
+                const endpoint = new URL(process.env.CRM_INTAKE_ENDPOINT);
+                if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password) throw Error();
+                try {
+                  const result=await fetch(endpoint,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(10000)});
+                  console.log('CRM transport HTTP',result.status);
+                } catch(e) {
+                  const code=String(e.cause?.code ?? e.name);
+                  console.log('CRM transport failed',/^[A-Za-z0-9_]{1,50}$/.test(code)?code:'other');
+                }
+              }
+            } catch { console.error('Cannot verify the existing release lead'); process.exitCode=1; }
+            finally { await db.end().catch(()=>{}); }
+            JS
+            KORDEV_STATUS
