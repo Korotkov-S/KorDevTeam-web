@@ -109,6 +109,7 @@ class RecordingPrivateStore implements PrivateAttachmentStore {
 
 class RecordingCrm {
   readonly attempts: CrmAttempt[] = [];
+  readonly descriptions: (string | null)[] = [];
   readonly tasks = new Map<string, { id: number }>();
   private status: 201 | 500 = 201;
 
@@ -116,6 +117,7 @@ class RecordingCrm {
   recover(): void { this.status = 201; }
 
   async send(envelope: DeliveryEnvelope): Promise<CrmReceipt> {
+    this.descriptions.push(envelope.description);
     this.attempts.push({ idempotencyKey: envelope.leadId, attachmentSha256: envelope.attachment?.sha256 ?? null });
     if (this.status === 500) throw new DeliveryFailure({ kind: "retry" });
     let task = this.tasks.get(envelope.leadId);
@@ -241,13 +243,14 @@ async function createFixture(t: TestContext) {
     retention: {
       run: () => runLeadRetention({ repository: retentionRepository, store, clock, logger: { write(record: RetentionLogRecord) { logs.push(record); } } }),
     },
-    async submit(input: FormInput, browserKey = randomUUID()): Promise<Submission> {
+    async submit(input: FormInput, browserKey = randomUUID(), context: Record<string,string> = {}): Promise<Submission> {
       const form = new FormData();
       form.set("name", input.name);
       form.set("phone", input.phone);
       form.set("description", input.description);
       form.set("consent", "accepted");
       form.set("pagePath", "/contact");
+      for (const [key,value] of Object.entries(context)) form.set(key,value);
       if (input.file) form.set("file", new Blob([input.file.bytes], { type: input.file.type }), input.file.name);
       const response = await fetch(`${origin}/api/leads`, {
         method: "POST",
@@ -378,4 +381,17 @@ integrationTest("accepted work survives vendor failure, worker restart, and rete
   assert.match(fixture.store.events.at(-2) ?? "", /^object\.delete:/);
   assert.match(fixture.store.events.at(-1) ?? "", /^row\.delete:/);
   assert.equal(fixture.logsContainContactsOrSecrets(), false);
+});
+
+integrationTest("E015 survives the database and worker once without forwarding arbitrary attribution", async t => {
+  const fixture = await createFixture(t);
+  const key = randomUUID();
+  const ad = { utmSource: "vk", utmMedium: "cpc", utmCampaign: "e015", utmContent: "one_team", utmTerm: "private" };
+  const first = await fixture.submit(noFileForm, key, ad);
+  const replay = await fixture.submit(noFileForm, key, ad);
+  assert.equal(first.leadId, replay.leadId);
+  while (await fixture.worker.runBatch()) continue;
+  assert.deepEqual(fixture.crm.descriptions, ["[VK · E015-B · IT-команда · one_team]\n" + noFileForm.description]);
+  assert.equal((await fixture.counts()).crmTasks, 1);
+  assert.equal((await fixture.counts()).emails, 1);
 });

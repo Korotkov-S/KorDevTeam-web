@@ -1,4 +1,9 @@
+import { e015, e015Search, isTeamAd } from "./e015";
+
 export type AnalyticsEvent =
+  | "max_click"
+  | "contact_view"
+  | "form_submit_attempt"
   | "form_open"
   | "form_start"
   | "form_submit_success"
@@ -31,7 +36,7 @@ const YANDEX_SCRIPT_SELECTOR = 'script[data-kordev-analytics="yandex"]';
 const TOP_MAIL_SCRIPT_SELECTOR = 'script[data-kordev-analytics="top-mail"]';
 const ALLOWED_PAYLOAD_KEYS = ["path", "serviceSlug", "projectSlug", "errorCode"] as const;
 
-type DocumentConsentState = { accepted: boolean; generation: number; lastPath?: string };
+type DocumentConsentState = { accepted: boolean; generation: number; lastPath?: string; teamAd?: boolean; replay?: boolean };
 
 const consentByDocument = new WeakMap<Document, DocumentConsentState>();
 let testSink: ((event: AnalyticsEvent, payload: AnalyticsPayload) => void) | null = null;
@@ -82,6 +87,16 @@ function sanitizedPayload(payload?: AnalyticsPayload): AnalyticsPayload {
   return sanitized;
 }
 
+function canReplay(doc: Document, state: DocumentConsentState): boolean {
+  return state.accepted && state.teamAd === true && doc.location.pathname === "/" && doc.location.search === e015Search;
+}
+
+function initializeCounter(ym: YandexMetrika, webvisor: boolean): void {
+  ym(YANDEX_COUNTER_ID, "init", {
+    defer: true, ssr: true, webvisor, clickmap: true, accurateTrackBounce: true, trackLinks: true,
+  });
+}
+
 export function loadYandexMetrika(document: Document): void {
   const consent = consentState(document);
   if (!consent.accepted) return;
@@ -103,15 +118,10 @@ export function loadYandexMetrika(document: Document): void {
   guardLateLoad(document, script, consent.generation);
   document.head.appendChild(script);
 
-  try { target.ym(YANDEX_COUNTER_ID, "init", {
-    defer: true,
-    ssr: true,
-    webvisor: false,
-    clickmap: true,
-    accurateTrackBounce: true,
-    trackLinks: true,
-  });
-    const path = publicPath(document.location.pathname);
+  try {
+    consent.replay = canReplay(document, consent);
+    initializeCounter(target.ym, consent.replay);
+    const path = consent.teamAd ? "/" + e015Search : publicPath(document.location.pathname);
     if (path) target.ym(YANDEX_COUNTER_ID, "hit", path, { referer: safeDocumentReferrer(document) });
   } catch { /* blocked vendor cannot break the public page */ }
 }
@@ -127,7 +137,7 @@ export function loadTopMailRu(document: Document): void {
     id: TOP_MAIL_COUNTER_ID,
     type: "pageView",
     start: Date.now(),
-    url: publicPath(document.location.pathname) ?? "/",
+    url: consent.teamAd ? "/" + e015Search : publicPath(document.location.pathname) ?? "/",
     referrer: safeDocumentReferrer(document),
   }); } catch { /* keep the site usable when a vendor throws */ }
 
@@ -144,10 +154,18 @@ export function setAnalyticsConsent(document: Document, accepted: boolean): void
   const previous = consentState(document);
   consentByDocument.set(document, {
     accepted,
+    teamAd: accepted && (isTeamAd(document.location.pathname, document.location.search)
+      || Boolean(previous.accepted && previous.teamAd)),
+    replay: accepted && previous.replay,
     generation: previous.generation + (previous.accepted === accepted ? 0 : 1),
     lastPath: accepted ? (previous.accepted ? previous.lastPath : publicPath(document.location.pathname) ?? undefined) : undefined,
   });
   if (!accepted) removeVendorState(document);
+}
+
+export function teamAdSource(doc: Document) {
+  const state = consentState(doc);
+  return state.accepted && state.teamAd ? e015 : null;
 }
 
 export function setAnalyticsSinkForTests(
@@ -162,8 +180,12 @@ export function track(event: AnalyticsEvent, payload?: AnalyticsPayload): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (!consentState(document).accepted) return;
   const target = window as AnalyticsWindow;
-  if (typeof target.ym !== "function") return;
-  try { target.ym(YANDEX_COUNTER_ID, "reachGoal", event, safePayload); } catch { /* analytics is non-blocking */ }
+  const ad = teamAdSource(document);
+  const params = ad ? { ...safePayload, ...ad } : safePayload;
+  try { target.ym?.(YANDEX_COUNTER_ID, "reachGoal", event, params); } catch { /* independent vendors */ }
+  if (ad) {
+    try { target._tmr?.push({ id: TOP_MAIL_COUNTER_ID, type: "reachGoal", goal: event, url: publicPath(document.location.pathname) ?? "/", params }); } catch { /* optional */ }
+  }
 }
 
 function publicPath(input: string): string | null {
@@ -187,7 +209,18 @@ function safeDocumentReferrer(document: Document): string {
 export function trackPublicPageView(input: { path: string; referrerPath?: string; restored?: boolean }): void {
   if (typeof document === "undefined") return;
   const state = consentState(document); const path = publicPath(input.path);
-  if (!state.accepted || !path || (!input.restored && state.lastPath === path)) return;
+  if (!state.accepted) return;
+  if (state.replay && (path !== "/" || !canReplay(document, state))) {
+    try {
+      const ym = analyticsWindow(document)?.ym;
+      if (ym) {
+        ym(YANDEX_COUNTER_ID, "destruct");
+        state.replay = false;
+        initializeCounter(ym, false);
+      }
+    } catch { /* analytics must not interrupt navigation */ }
+  }
+  if (!path || (!input.restored && state.lastPath === path)) return;
   const referrer = input.referrerPath ? publicPath(input.referrerPath) ?? "" : state.lastPath ?? "";
   state.lastPath = path;
   const target = analyticsWindow(document);

@@ -42,3 +42,36 @@ response="$(curl --fail --silent --show-error --max-time 20 --request POST \
 lead_id="$(printf '%s' "$response" | node "$SCRIPT_DIR/release-boundary.mjs" lead-id)" || fail 'Inactive-slot persistent form smoke returned invalid evidence'
 node "$SCRIPT_DIR/release-boundary.mjs" record "$DEPLOY_STATE_DIR" "$target" "$candidate_image" "$content_image" "$content_manifest_checksum" "$content_plan_checksum" "$privacy_source" "$PRIVACY_POLICY_SHA256" "$lead_id" "${LEAD_CONSENT_VERSION:?LEAD_CONSENT_VERSION is required}" || fail 'Unable to record release approval evidence'
 printf 'Release gate recorded for %s (%s); persisted test lead %s.\n' "$target" "$candidate_image" "$lead_id"
+
+# Read only the two delivery states for the just-created smoke lead. This
+# observation cannot trigger a second submission or invalidate gate evidence.
+if ! docker exec -i "kordevteam-$target" node --input-type=module - "$lead_id" <<'JS'
+import { Client } from 'pg';
+const client = new Client({ connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 4000, statement_timeout: 3000, query_timeout: 4000 });
+try {
+  await client.connect();
+  const until = Date.now() + 60000;
+  for (;;) {
+    const { rows } = await client.query(
+      'SELECT channel, status FROM lead_delivery_jobs WHERE lead_id = $1::uuid ORDER BY channel',
+      [process.argv[2]]
+    );
+    const states = new Map(rows.map(({channel,status}) => [channel, status]));
+    const crm = states.get('crm') || 'missing';
+    const email = states.get('email') || 'missing';
+    if (Date.now() >= until || [crm,email].every(s => ['delivered','terminal','manual_action','retry'].includes(s))) {
+      console.log('Release smoke delivery crm=%s email=%s', crm, email);
+      break;
+    }
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+} catch {
+  process.exitCode = 1;
+} finally {
+  await client.end().catch(() => {});
+}
+JS
+then
+  printf 'Release smoke delivery status unavailable. Check existing job before any retry.\n' >&2
+fi

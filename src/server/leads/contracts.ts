@@ -67,7 +67,7 @@ export type ClaimedJob = {
   providerAttemptCount: number;
   acceptedAt: Date;
   leaseExpiresAt: Date;
-  lead: NormalizedLeadFields & { pagePath: string; referrer: string | null };
+  lead: NormalizedLeadFields & { pagePath: string; referrer: string | null; teamAd?: boolean };
   attachment: null | {
     objectKey: string;
     originalName: string;

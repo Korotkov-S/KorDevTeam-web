@@ -60,7 +60,9 @@ function envelope(job: ClaimedJob, attachmentPath: string | null): DeliveryEnvel
     acceptedAt: job.acceptedAt,
     name: job.lead.name,
     phone: job.lead.phone,
-    description: job.lead.description,
+    description: job.lead.teamAd
+      ? ["[VK · E015-B · IT-команда · one_team]", job.lead.description].filter(Boolean).join("\n")
+      : job.lead.description,
     pagePath: job.lead.pagePath,
     referrer: job.lead.referrer,
     attachment: job.attachment && attachmentPath ? {

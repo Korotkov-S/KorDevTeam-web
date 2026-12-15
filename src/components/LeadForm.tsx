@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { cn } from "./ui/utils";
-import { track } from "../lib/analytics";
+import { track, teamAdSource } from "../lib/analytics";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TRANSIENT_STATUSES = new Set([408, 425, 429]);
@@ -83,6 +83,18 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
 
   useEffect(() => setHydrated(true), []);
   useEffect(() => {
+    const form = formRef.current;
+    if (!form || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        track("contact_view", { path: normalizeSnapshotText(pagePath) });
+        observer.disconnect();
+      }
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [pagePath]);
+  useEffect(() => {
     if (succeeded) confirmationRef.current?.focus();
     if (submissionState === "error") statusRef.current?.focus();
     if (submissionState === "idle" && focusNameOnReset.current) {
@@ -141,6 +153,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
     const form = event.currentTarget;
     if (inFlightRef.current) return;
 
+    track("form_submit_attempt", analyticsPayload());
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -165,6 +178,13 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
     formData.append("consent", "accepted");
     formData.append("website", fields.website);
     formData.append("pagePath", normalizedPagePath);
+    const ad = teamAdSource(form.ownerDocument);
+    if (ad) {
+      formData.append("utmSource", ad.source);
+      formData.append("utmMedium", ad.medium);
+      formData.append("utmCampaign", ad.campaign);
+      formData.append("utmContent", ad.content);
+    }
     if (file) formData.append("file", file, file.name);
 
     inFlightRef.current = true;
@@ -238,7 +258,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
       aria-busy={pending}
       onFocusCapture={trackOpen}
       onSubmit={handleSubmit}
-      className={cn("space-y-5 peer-target:hidden", className)}
+      className={cn("ym-hide-content space-y-5 peer-target:hidden", className)}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -254,7 +274,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
             onChange={(event) => edit("name", event.target.value)}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? "lead-name-error" : undefined}
-            className="h-14 rounded-2xl border-black/10 bg-white px-5 text-base dark:border-white/10 dark:bg-white/10"
+            className="ym-disable-keys h-14 rounded-2xl border-black/10 bg-white px-5 text-base dark:border-white/10 dark:bg-white/10"
           />
           {errors.name && <p id="lead-name-error" className="mt-1 text-sm text-destructive">{errors.name}</p>}
         </div>
@@ -273,7 +293,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
             onChange={(event) => edit("phone", event.target.value)}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? "lead-phone-error" : undefined}
-            className="h-14 rounded-2xl border-black/10 bg-white px-5 text-base dark:border-white/10 dark:bg-white/10"
+            className="ym-disable-keys h-14 rounded-2xl border-black/10 bg-white px-5 text-base dark:border-white/10 dark:bg-white/10"
           />
           {errors.phone && <p id="lead-phone-error" className="mt-1 text-sm text-destructive">{errors.phone}</p>}
         </div>
@@ -289,7 +309,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
           rows={5}
           value={fields.description}
           onChange={(event) => edit("description", event.target.value)}
-          className="min-h-36 rounded-2xl border-black/10 bg-white px-5 py-4 text-base dark:border-white/10 dark:bg-white/10"
+          className="ym-disable-keys min-h-36 rounded-2xl border-black/10 bg-white px-5 py-4 text-base dark:border-white/10 dark:bg-white/10"
         />
       </div>
 
@@ -307,7 +327,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
             setFile(event.currentTarget.files?.[0] ?? null);
             onFileChange();
           }}
-          className="h-14 rounded-2xl border-black/10 bg-white px-4 py-2.5 text-base file:mr-3 file:rounded-full file:bg-[#0b1020] file:px-4 file:text-white dark:border-white/10 dark:bg-white/10"
+          className="ym-disable-keys h-14 rounded-2xl border-black/10 bg-white px-4 py-2.5 text-base file:mr-3 file:rounded-full file:bg-[#0b1020] file:px-4 file:text-white dark:border-white/10 dark:bg-white/10"
         />
         <p id="lead-file-hint" className="mt-1 text-xs text-muted-foreground">{t("contact.form.fileHint")}</p>
       </div>
@@ -319,7 +339,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
           name="website"
           type="text"
           tabIndex={-1}
-          autoComplete="off"
+          className="ym-disable-keys" autoComplete="off"
           value={fields.website}
           onChange={(event) => edit("website", event.target.value)}
         />
@@ -338,7 +358,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
             onChange={(event) => edit("consent", event.target.checked)}
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={errors.consent ? "lead-consent-error" : undefined}
-            className="mt-1 h-4 w-4 rounded border-input accent-blue-600"
+            className="ym-disable-keys mt-1 h-4 w-4 rounded border-input accent-blue-600"
           />
           <label htmlFor="lead-consent" className="text-sm text-muted-foreground">
             {t("contact.form.consentPrefix")}{" "}

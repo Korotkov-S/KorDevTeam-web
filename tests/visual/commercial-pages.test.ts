@@ -19,6 +19,7 @@ const viewports = [
 
 const routes = [
   { slug: "home", pathname: "/" },
+  { slug: "it-team-vk", pathname: "/?utm_source=vk&utm_medium=cpc&utm_campaign=e015&utm_content=one_team" },
   { slug: "services", pathname: "/services/" },
   { slug: "service", pathname: "/services/business-process-automation/" },
   { slug: "cases", pathname: "/cases/" },

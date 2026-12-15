@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { afterEach, beforeEach, test } from "node:test";
 import { JSDOM } from "jsdom";
 import React from "react";
-import { setAnalyticsSinkForTests, type AnalyticsPayload } from "../lib/analytics";
+import { setAnalyticsSinkForTests, setAnalyticsConsent, type AnalyticsPayload } from "../lib/analytics";
 
 const dom = new JSDOM("<!doctype html><html lang=\"ru\"><body></body></html>", {
   url: "https://kordev.team/",
@@ -357,5 +357,29 @@ test("treats only 200 or 201 with a UUID leadId as success", async () => {
     assert.ok(await screen.findByText("Не удалось отправить заявку. Попробуйте ещё раз."));
     assert.equal(document.querySelector('[data-lead-state="success"]'), null);
     view.unmount();
+  }
+});
+
+test("E015 sends only known attribution after consent and masks contact fields", async () => {
+  dom.reconfigure({ url: "https://kordev.team/?utm_source=vk&utm_medium=cpc&utm_campaign=e015&utm_content=one_team&utm_term=private" });
+  try {
+    setAnalyticsConsent(document,true);
+    dom.reconfigure({ url: "https://kordev.team/#contact" });
+    const bodies: FormData[] = [];
+    globalThis.fetch = async (_, init) => {
+      bodies.push(init!.body as FormData);
+      return jsonResponse(201, {leadId: VALID_LEAD_ID});
+    };
+    render(<LeadForm />);
+    assert.equal(document.querySelectorAll("form.ym-hide-content .ym-disable-keys").length, 6);
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", {name:"Отправить заявку"}));
+    await waitFor(() => assert.ok(document.querySelector('[data-lead-state="success"]')));
+    assert.equal(bodies[0].get("utmCampaign"),"e015");
+    assert.equal(bodies[0].get("utmContent"),"one_team");
+    assert.equal(bodies[0].has("utmTerm"),false);
+  } finally {
+    setAnalyticsConsent(document,false);
+    dom.reconfigure({url:"https://kordev.team/"});
   }
 });

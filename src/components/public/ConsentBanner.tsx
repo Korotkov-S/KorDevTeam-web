@@ -61,7 +61,7 @@ export function ConsentBanner() {
         aria-labelledby="consent-dialog-title"
         aria-describedby="consent-dialog-description"
         onKeyDown={handleKeyDown}
-        className="mx-auto max-w-4xl rounded-[var(--public-radius-card)] border border-border bg-card p-5 text-[var(--public-ink)] shadow-2xl sm:p-7"
+        className="mx-auto max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto rounded-[var(--public-radius-card)] border border-border bg-card p-5 text-[var(--public-ink)] shadow-2xl sm:p-7"
       >
         <div className="flex items-start justify-between gap-6">
           <div>
@@ -69,7 +69,7 @@ export function ConsentBanner() {
               Настройки аналитики
             </h2>
             <p id="consent-dialog-description" className="mt-2 max-w-2xl text-sm leading-6 text-[var(--public-subtle)] sm:text-base">
-              Только с вашего разрешения мы считаем открытия статей и кейсов за сеанс, а также используем Яндекс.Метрику и Top.Mail.Ru. Отказ не ограничивает работу сайта.
+              Только с вашего разрешения мы считаем открытия статей и кейсов за сеанс, а также используем Яндекс.Метрику и Top.Mail.Ru. Для рекламы IT-команды связываем заявку с объявлением и используем Вебвизор для записи прокрутки и нажатий. Поля формы скрыты. Отказ не ограничивает работу сайта.
             </p>
             <p className="mt-2 text-sm font-medium text-[var(--public-ink)]">{currentChoice}</p>
           </div>
