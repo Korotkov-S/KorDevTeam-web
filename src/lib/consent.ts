@@ -1,4 +1,4 @@
-export const CONSENT_VERSION = "2026-12-15-e015-v2" as const;
+export const CONSENT_VERSION = "2026-12-16-lead-source-v1" as const;
 export const CONSENT_STORAGE_KEY = "kordev.analytics-consent" as const;
 
 export type ConsentDecision = "unknown" | "accepted" | "rejected";

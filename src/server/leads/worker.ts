@@ -9,6 +9,7 @@ import {
   classifyDeliveryFailure, CRM_CUTOFF_MS, nextRetryAt, type DeliveryDecision,
 } from "./retry";
 import { subjectHash } from "./validation";
+import { crmDescription } from "./attribution";
 
 const LEASE_MS = 120_000;
 const DEFAULT_HEARTBEAT_INTERVAL_MS = 40_000;
@@ -60,9 +61,14 @@ function envelope(job: ClaimedJob, attachmentPath: string | null): DeliveryEnvel
     acceptedAt: job.acceptedAt,
     name: job.lead.name,
     phone: job.lead.phone,
-    description: job.lead.teamAd
-      ? ["[VK · E015-B · IT-команда · one_team]", job.lead.description].filter(Boolean).join("\n")
-      : job.lead.description,
+    description: job.channel === "crm" && job.lead.utm
+      ? crmDescription({
+        description: job.lead.description, leadId: job.leadId, pagePath: job.lead.pagePath,
+        referrer: job.lead.referrer, utm: job.lead.utm, test: job.lead.test === true, teamAd: job.lead.teamAd,
+      })
+      : job.lead.teamAd
+        ? ["[VK · E015-B · IT-команда · one_team]", job.lead.description].filter(Boolean).join("\n")
+        : job.lead.description,
     pagePath: job.lead.pagePath,
     referrer: job.lead.referrer,
     attachment: job.attachment && attachmentPath ? {

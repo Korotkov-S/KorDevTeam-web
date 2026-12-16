@@ -21,7 +21,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import type { AcceptedResponse } from "../leads/contracts";
+import type { StoredAcceptedResponse } from "../leads/contracts";
 import type { VkAdsCheckpoint } from "../advertising/vk/contracts";
 import type { CompetitorAiAnalysis, CompetitorReport, RankSerp } from "../seo-monitoring/competitorAnalysis";
 import type { IndexObservation, IndexStatus } from "../seo-monitoring/pageControl";
@@ -503,7 +503,7 @@ export const leads = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    successResponse: jsonb("success_response").$type<AcceptedResponse>().notNull(),
+    successResponse: jsonb("success_response").$type<StoredAcceptedResponse>().notNull(),
   },
   (table) => [
     uniqueIndex("leads_submission_key_uq").on(table.submissionKey),

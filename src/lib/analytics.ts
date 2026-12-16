@@ -1,4 +1,5 @@
 import { e015, e015Search, isTeamAd } from "./e015";
+import { captureLeadAttribution, type LeadAttribution } from "./leadAttribution";
 
 export type AnalyticsEvent =
   | "max_click"
@@ -36,7 +37,7 @@ const YANDEX_SCRIPT_SELECTOR = 'script[data-kordev-analytics="yandex"]';
 const TOP_MAIL_SCRIPT_SELECTOR = 'script[data-kordev-analytics="top-mail"]';
 const ALLOWED_PAYLOAD_KEYS = ["path", "serviceSlug", "projectSlug", "errorCode"] as const;
 
-type DocumentConsentState = { accepted: boolean; generation: number; lastPath?: string; teamAd?: boolean; replay?: boolean };
+type DocumentConsentState = { accepted: boolean; generation: number; lastPath?: string; teamAd?: boolean; replay?: boolean; leadSource?: LeadAttribution };
 
 const consentByDocument = new WeakMap<Document, DocumentConsentState>();
 let testSink: ((event: AnalyticsEvent, payload: AnalyticsPayload) => void) | null = null;
@@ -157,6 +158,7 @@ export function setAnalyticsConsent(document: Document, accepted: boolean): void
     teamAd: accepted && (isTeamAd(document.location.pathname, document.location.search)
       || Boolean(previous.accepted && previous.teamAd)),
     replay: accepted && previous.replay,
+    leadSource: accepted ? previous.leadSource ?? captureLeadAttribution(document) : undefined,
     generation: previous.generation + (previous.accepted === accepted ? 0 : 1),
     lastPath: accepted ? (previous.accepted ? previous.lastPath : publicPath(document.location.pathname) ?? undefined) : undefined,
   });
@@ -166,6 +168,12 @@ export function setAnalyticsConsent(document: Document, accepted: boolean): void
 export function teamAdSource(doc: Document) {
   const state = consentState(doc);
   return state.accepted && state.teamAd ? e015 : null;
+}
+
+export function leadSource(doc: Document): LeadAttribution | null {
+  const state = consentState(doc);
+  if (!state.accepted) return null;
+  return state.teamAd ? { utm: e015, referrer: state.leadSource?.referrer ?? null } : state.leadSource ?? null;
 }
 
 export function setAnalyticsSinkForTests(

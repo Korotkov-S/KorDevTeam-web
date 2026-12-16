@@ -6,6 +6,7 @@ import type { createDb } from "../db/client";
 import { leadAttachments, leadDeliveryJobs, leadRateLimits, leads } from "../db/schema";
 import type { AcceptedResponse, AllowedMediaType, ClaimedJob, LeadContext, NormalizedLeadFields, StoredLead } from "./contracts";
 import { fingerprintsEqual } from "./validation";
+import { isReleaseTestLead } from "./attribution";
 
 type Database = ReturnType<typeof createDb>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -67,6 +68,10 @@ const storedLeadColumns = {
   id: leads.id, submissionKey: leads.submissionKey, requestFingerprint: leads.requestFingerprint,
   consentVersion: leads.consentVersion, successResponse: leads.successResponse,
 };
+function publicLeadResponse({ leadId, status, test }: AcceptedResponse): AcceptedResponse {
+  return { leadId, status, ...(test === true ? { test: true } : {}) };
+}
+
 const ratePolicies = {
   ip: { limit: 5, windowMs: 30 * 60_000 },
   phone: { limit: 3, windowMs: 60 * 60_000 },
@@ -156,7 +161,7 @@ export function createLeadRepository(db: Database, clock: LeadClock): LeadReposi
   return {
     async findBySubmissionKey(submissionKey) {
       const [lead] = await db.select(storedLeadColumns).from(leads).where(eq(leads.submissionKey, submissionKey)).limit(1);
-      return lead ?? null;
+      return lead ? { ...lead, successResponse: publicLeadResponse(lead.successResponse) } : null;
     },
     consumeIpAttempt(ipHash, globalHash) {
       return db.transaction(async tx => {
@@ -187,21 +192,22 @@ export function createLeadRepository(db: Database, clock: LeadClock): LeadReposi
         const [existing] = await tx.select(storedLeadColumns).from(leads).where(eq(leads.submissionKey, command.submissionKey));
         if (existing) {
           return fingerprintsEqual(existing.requestFingerprint, command.requestFingerprint)
-            ? { kind: "replayed", response: existing.successResponse }
+            ? { kind: "replayed", response: publicLeadResponse(existing.successResponse) }
             : { kind: "conflict" };
         }
         const acceptedAt = clock.now();
         const rate = await consumeBucket(tx, "phone", command.phoneHash, acceptedAt);
         if (rate.kind === "rate_limited") return rate;
         const id = randomUUID();
-        const response: AcceptedResponse = { leadId: id, status: "accepted" };
+        const test = isReleaseTestLead(command.context.pagePath, command.fields.name, command.fields.phone);
+        const response: AcceptedResponse = { leadId: id, status: "accepted", ...(test ? { test: true } : {}) };
         const expiresAt = new Date(acceptedAt.getTime() + 30 * 86_400_000);
         await tx.insert(leads).values({
           id, submissionKey: command.submissionKey, requestFingerprint: command.requestFingerprint,
           name: command.fields.name, phone: command.fields.phone, description: command.fields.description,
           pagePath: command.context.pagePath, referrer: command.context.referrer, utm: command.context.utm,
           phoneHash: command.phoneHash, ipHash: command.ipHash, consentVersion: command.consentVersion,
-          consentAt: acceptedAt, acceptedAt, expiresAt, successResponse: response,
+          consentAt: acceptedAt, acceptedAt, expiresAt, successResponse: { ...response, crmAttributionVersion: 1 },
         });
         if (command.attachment) {
           const attachment = command.attachment;
@@ -247,6 +253,10 @@ export function createLeadRepository(db: Database, clock: LeadClock): LeadReposi
             lead: {
               name: lead.name, phone: lead.phone, phoneDigits: lead.phone.replace(/[^0-9]/g, ""),
               description: lead.description, consent: true, honeypot: "", pagePath: lead.pagePath, referrer: lead.referrer,
+              // Keep the exact CRM payload format for leads accepted before this rollout.
+              ...(lead.successResponse.crmAttributionVersion === 1
+                ? { utm: lead.utm, ...(lead.successResponse.test === true ? { test: true } : {}) }
+                : {}),
               ...(Object.entries(e015).every(([key, expected]) => lead.utm[key] === expected)
                 ? { teamAd: true } : {}),
             },

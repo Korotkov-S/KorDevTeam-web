@@ -34,7 +34,7 @@ type FormInput = {
   description: string;
   file?: { bytes: Buffer; name: string; type: string };
 };
-type Submission = { status: number; leadId: string };
+type Submission = { status: number; leadId: string; test?: true };
 type CrmAttempt = { idempotencyKey: string; attachmentSha256: string | null };
 type EmailAttempt = EmailReceipt & { leadId: string };
 
@@ -257,9 +257,9 @@ async function createFixture(t: TestContext) {
         headers: { Origin: origin, "Idempotency-Key": browserKey },
         body: form,
       });
-      const body = await response.json() as { leadId?: string; error?: unknown };
+      const body = await response.json() as { leadId?: string; error?: unknown; test?: true };
       assert.equal(typeof body.leadId, "string", `submission failed with ${response.status}: ${JSON.stringify(body.error)}`);
-      return { status: response.status, leadId: body.leadId! };
+      return { status: response.status, leadId: body.leadId!, ...(body.test ? { test: body.test } : {}) };
     },
     async counts() {
       const leadRows = await db.select({ id: leads.id }).from(leads);
@@ -391,7 +391,37 @@ integrationTest("E015 survives the database and worker once without forwarding a
   const replay = await fixture.submit(noFileForm, key, ad);
   assert.equal(first.leadId, replay.leadId);
   while (await fixture.worker.runBatch()) continue;
-  assert.deepEqual(fixture.crm.descriptions, ["[VK · E015-B · IT-команда · one_team]\n" + noFileForm.description]);
+  const [note] = fixture.crm.descriptions;
+  assert.ok(note?.startsWith("[VK · E015-B · IT-команда · one_team]"));
+  assert.ok(note?.includes(noFileForm.description));
+  assert.ok(note?.includes(first.leadId));
+  assert.ok(note?.includes("utm_source=vk, utm_medium=cpc, utm_campaign=e015, utm_content=one_team"));
+  assert.ok(!note?.includes("private"));
   assert.equal((await fixture.counts()).crmTasks, 1);
   assert.equal((await fixture.counts()).emails, 1);
+});
+
+integrationTest("a release test is visibly marked and a referred lead keeps its CRM source", async t => {
+  const fixture = await createFixture(t);
+  const a = await fixture.submit(noFileForm, randomUUID(), {
+    pagePath: "/services/crm-development/", referrer: "https://example.org/private?q=secret",
+  });
+  const key = randomUUID();
+  const testForm = {
+    name: "РЕЛИЗНЫЙ ТЕСТ — НЕ ОБРАБАТЫВАТЬ", phone: "+7 000 000-00-00", description: "Проверка релиза",
+  };
+  const context = { pagePath: "/__release-smoke__/" };
+  const smoke = await fixture.submit(testForm, key, context);
+  const replay = await fixture.submit(testForm, key, context);
+  assert.equal(a.test, undefined);
+  assert.equal(smoke.test, true);
+  assert.deepEqual(replay, { ...smoke, status: 200 });
+  while (await fixture.worker.runBatch()) continue;
+  const notes = fixture.crm.descriptions;
+  const realNote = notes.find(note => note?.includes(a.leadId));
+  const testNote = notes.find(note => note?.includes(smoke.leadId));
+  assert.match(realNote ?? "", /Источник: example\.org/);
+  assert.doesNotMatch(realNote ?? "", /private|secret|Не обрабатывать/);
+  assert.match(testNote ?? "", /Тестовая заявка kordev\.team\. Не обрабатывать\./);
+  assert.equal((await fixture.counts()).crmTasks, 2);
 });
