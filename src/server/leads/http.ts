@@ -116,7 +116,10 @@ export function createLeadRouter(overrides: LeadRouterOverrides = {}): Router {
       if (decision.kind === "ignored") return res.status(202).json({ status: "received" });
       if (decision.kind === "replayed") res.set("Idempotency-Replayed", "true");
       // Explicit projection also protects against extra fields in historical stored JSON.
-      return res.status(decision.kind === "accepted" ? 201 : 200).json({ leadId: decision.response.leadId, status: "accepted" });
+      return res.status(decision.kind === "accepted" ? 201 : 200).json({
+        leadId: decision.response.leadId, status: "accepted",
+        ...(decision.response.test === true ? { test: true } : {}),
+      });
     } catch (error) {
       const safe = error instanceof LeadError && Object.hasOwn(messages, error.code) ? error : new LeadError("service_unavailable");
       return fail(safe.code, leadErrorStatuses[safe.code], safe.retryAfterSeconds);

@@ -172,7 +172,7 @@ databaseTest("concurrent workers claim disjoint jobs and receive immutable lead 
     assert.equal(job.providerAttemptCount, 0);
     assert.equal(job.leaseExpiresAt.toISOString(), "2026-09-14T09:02:00.000Z");
     assert.equal(job.acceptedAt.toISOString(), "2026-09-14T09:00:00.000Z");
-    assert.deepEqual(job.lead, { ...input.fields, pagePath: input.context.pagePath, referrer: input.context.referrer });
+    assert.deepEqual(job.lead, { ...input.fields, pagePath: input.context.pagePath, referrer: input.context.referrer, utm: input.context.utm });
     assert.deepEqual(job.attachment, { objectKey: attachment.objectKey, originalName: "brief.pdf", mediaType: "application/pdf", sha256: "d".repeat(64) });
     assert.ok(!JSON.stringify(job).includes(input.phoneHash));
     assert.ok(!JSON.stringify(job).includes(input.ipHash));

@@ -383,3 +383,45 @@ test("E015 sends only known attribution after consent and masks contact fields",
     dom.reconfigure({url:"https://kordev.team/"});
   }
 });
+
+test("a marked test receipt shows confirmation without reaching the conversion goal", async () => {
+  const events: string[] = [];
+  setAnalyticsSinkForTests((event) => events.push(event));
+  globalThis.fetch = async () => jsonResponse(201, { leadId: VALID_LEAD_ID, test: true });
+  render(<LeadForm />);
+  fillRequiredFields();
+  fireEvent.click(screen.getByRole("button", { name: "Отправить заявку" }));
+  await waitFor(() => assert.ok(document.querySelector('[data-lead-state="success"]')));
+  assert.ok(!events.includes("form_submit_success"));
+});
+
+test("consented campaign attribution follows same-document navigation and stops on revocation", async () => {
+  const campaigns: Array<FormData> = [];
+  globalThis.fetch = async (_input, init) => {
+    campaigns.push(init?.body as FormData);
+    return jsonResponse(201, { leadId: VALID_LEAD_ID });
+  };
+  dom.reconfigure({ url: "https://kordev.team/blog/?utm_source=workspace&utm_medium=referral&utm_campaign=integration&utm_term=private" });
+  try {
+    setAnalyticsConsent(document, true);
+    window.history.pushState(null, "", "/services/integrations/");
+    render(<LeadForm pagePath="/services/integrations/" />);
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: "Отправить заявку" }));
+    await waitFor(() => assert.ok(document.querySelector('[data-lead-state="success"]')));
+    assert.equal(campaigns[0].get("utmSource"), "workspace");
+    assert.equal(campaigns[0].get("utmCampaign"), "integration");
+    assert.equal(campaigns[0].get("utmTerm"), null);
+    cleanup();
+
+    setAnalyticsConsent(document, false);
+    render(<LeadForm pagePath="/services/integrations/" />);
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: "Отправить заявку" }));
+    await waitFor(() => assert.ok(document.querySelector('[data-lead-state="success"]')));
+    assert.equal(campaigns[1].get("utmSource"), null);
+  } finally {
+    setAnalyticsConsent(document, false);
+    dom.reconfigure({ url: "https://kordev.team/" });
+  }
+});

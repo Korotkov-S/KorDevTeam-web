@@ -5,7 +5,8 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { cn } from "./ui/utils";
-import { track, teamAdSource } from "../lib/analytics";
+import { leadSource, track } from "../lib/analytics";
+import { leadCampaignKeys } from "../lib/leadAttribution";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TRANSIENT_STATUSES = new Set([408, 425, 429]);
@@ -178,12 +179,11 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
     formData.append("consent", "accepted");
     formData.append("website", fields.website);
     formData.append("pagePath", normalizedPagePath);
-    const ad = teamAdSource(form.ownerDocument);
-    if (ad) {
-      formData.append("utmSource", ad.source);
-      formData.append("utmMedium", ad.medium);
-      formData.append("utmCampaign", ad.campaign);
-      formData.append("utmContent", ad.content);
+    const source = leadSource(form.ownerDocument);
+    if (source?.referrer) formData.append("referrer", source.referrer);
+    for (const key of leadCampaignKeys) {
+      const value = source?.utm[key];
+      if (value) formData.append(`utm${key[0].toUpperCase()}${key.slice(1)}`, value);
     }
     if (file) formData.append("file", file, file.name);
 
@@ -218,7 +218,7 @@ export function LeadForm({ pagePath = "/", className }: LeadFormProps) {
         form.reset();
         setStatus("");
         setSubmissionState("success");
-        track("form_submit_success", analyticsPayload());
+        if ((body as { test?: unknown }).test !== true) track("form_submit_success", analyticsPayload());
         return;
       }
 

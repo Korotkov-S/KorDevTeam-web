@@ -20,7 +20,8 @@ export type LeadContext = {
   utm: Partial<Record<"source" | "medium" | "campaign" | "content" | "term", string>>;
 };
 
-export type AcceptedResponse = { leadId: string; status: "accepted" };
+export type AcceptedResponse = { leadId: string; status: "accepted"; test?: true };
+export type StoredAcceptedResponse = AcceptedResponse & { crmAttributionVersion?: 1 };
 
 export type RawLeadContext = Partial<Record<
   "pagePath" | "referrer" | "utmSource" | "utmMedium" | "utmCampaign" | "utmContent" | "utmTerm",
@@ -67,7 +68,13 @@ export type ClaimedJob = {
   providerAttemptCount: number;
   acceptedAt: Date;
   leaseExpiresAt: Date;
-  lead: NormalizedLeadFields & { pagePath: string; referrer: string | null; teamAd?: boolean };
+  lead: NormalizedLeadFields & {
+    pagePath: string;
+    referrer: string | null;
+    utm?: LeadContext["utm"];
+    test?: boolean;
+    teamAd?: boolean;
+  };
   attachment: null | {
     objectKey: string;
     originalName: string;

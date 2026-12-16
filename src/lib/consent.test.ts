@@ -23,7 +23,7 @@ test("a persisted choice uses the versioned storage contract and an ISO timestam
 
   assert.equal(CONSENT_STORAGE_KEY, "kordev.analytics-consent");
   assert.deepEqual(record, {
-    version: "2026-12-15-e015-v2",
+    version: "2026-12-16-lead-source-v1",
     decision: "accepted",
     decidedAt: "2026-09-18T09:30:00.000Z",
   });
