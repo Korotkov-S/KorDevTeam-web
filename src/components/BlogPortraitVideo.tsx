@@ -10,11 +10,16 @@ export function BlogPortraitVideo({ video, poster, title, orientation }: {
   orientation?: "landscape";
 }) {
   const player = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);
 
   function play() {
     flushSync(() => setOpened(true));
+    if (video.embedUrl) {
+      frame.current?.focus();
+      return;
+    }
     player.current?.focus();
     void player.current?.play().catch(() => {});
   }
@@ -23,7 +28,17 @@ export function BlogPortraitVideo({ video, poster, title, orientation }: {
   const ratio = landscape ? "aspect-video" : "aspect-[9/16]";
   return (
     <div className={landscape ? "w-full max-w-[70ch]" : "mx-auto w-full max-w-[320px] self-start lg:col-start-1 lg:row-span-2 lg:row-start-1"}>
-      {opened ? (
+      {opened ? (video.embedUrl ? (
+        <iframe
+          ref={frame}
+          src={`${video.embedUrl}?autoplay=true`}
+          title={title}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className={`${ratio} w-full rounded-[1.5rem] bg-black`}
+        />
+      ) : (
         <video
           ref={player}
           src={video.url}
@@ -35,7 +50,7 @@ export function BlogPortraitVideo({ video, poster, title, orientation }: {
           onError={() => setFailed(true)}
           className={`${ratio} w-full rounded-[1.5rem] bg-black object-contain`}
         />
-      ) : (
+      )) : (
         <button
           type="button"
           onClick={play}
@@ -50,7 +65,11 @@ export function BlogPortraitVideo({ video, poster, title, orientation }: {
         </button>
       )}
       {failed ? <p role="status" className="mt-3 text-sm">Видео временно недоступно.</p> : null}
-      <noscript><a href={video.url}>Открыть видео</a></noscript>
+      {video.embedUrl ? (
+        <a className="mt-3 inline-block text-sm font-medium text-[var(--public-blue)] underline underline-offset-4" href={video.url}>
+          Открыть на RUTUBE
+        </a>
+      ) : <noscript><a href={video.url}>Открыть видео</a></noscript>}
     </div>
   );
 }

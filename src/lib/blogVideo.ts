@@ -1,19 +1,24 @@
-export type BlogVideo = { url: string; duration: string };
+export type BlogVideo = { url: string; duration: string; embedUrl?: string };
 
 const marker = /^ {0,3}\[Видео,\s*(\d{1,3}:[0-5]\d)\]\(([^\s()<>]+)\)[ \t]*$/u;
 
-function isVideoUrl(url: string) {
-  if (url.includes("\\")) return false;
-  if (!(/^\/(?!\/)/.test(url) || /^https:\/\//i.test(url))) return false;
+function videoSource(url: string): Omit<BlogVideo, "duration"> | null {
+  if (url.includes("\\")) return null;
+  if (!(/^\/(?!\/)/.test(url) || /^https:\/\//i.test(url))) return null;
   try {
     const parsed = new URL(url, "https://kordev.team");
-    return !parsed.username && !parsed.password && /\.(mp4|webm)$/i.test(parsed.pathname);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.origin === "https://rutube.ru" && !parsed.search && !parsed.hash) {
+      const id = /^\/video\/([a-f0-9]{32})\/?$/i.exec(parsed.pathname)?.[1]?.toLowerCase();
+      if (id) return { url: `https://rutube.ru/video/${id}/`, embedUrl: `https://rutube.ru/play/embed/${id}/` };
+    }
+    return /\.(mp4|webm)$/i.test(parsed.pathname) ? { url } : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-// Only an explicit standalone video block opts into the portrait layout.
+// Only an explicit standalone video block opts into the article player.
 export function extractBlogVideo(markdown: string): { video: BlogVideo | null; markdown: string } {
   const lines = markdown.split(/\r?\n/);
   let fence: string | undefined;
@@ -26,9 +31,10 @@ export function extractBlogVideo(markdown: string): { video: BlogVideo | null; m
     }
     if (fence || lines[i - 1]?.trim() || lines[i + 1]?.trim()) continue;
     const match = marker.exec(lines[i]);
-    if (!match || !isVideoUrl(match[2])) continue;
+    const source = match ? videoSource(match[2]) : null;
+    if (!match || !source) continue;
     return {
-      video: { url: match[2], duration: match[1] },
+      video: { ...source, duration: match[1] },
       markdown: [...lines.slice(0, i), ...lines.slice(i + 1)].join("\n").trim(),
     };
   }
