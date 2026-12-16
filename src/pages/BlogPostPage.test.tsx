@@ -329,3 +329,37 @@ test("landscape video uses the standard article cover and author layout with a 1
   assert.equal(container.querySelectorAll("h1").length, 1);
   assert.ok(screen.getByText("Текст."));
 });
+
+test("a RUTUBE article opens its official player on demand and keeps the public link", () => {
+  const { fireEvent } = require("@testing-library/react");
+  const videoId = "5099c8eb3ee3d4a49dc75068b2e11cf5";
+  const publicUrl = `https://rutube.ru/video/${videoId}/`;
+  const title = "DISC и ИИ";
+  const { container } = render(<MemoryRouter initialEntries={["/blog/disc-ai-team-clients/"]}>
+    <BlogPostPage article={{
+      title, excerpt: "Запись выступления Геннадия Короткова",
+      bodyMd: `Вступление.\n\n[Видео, 59:40](${publicUrl})\n\nТекст выступления.`,
+      tags: [], readTime: "", coverUrl: "/disc-cover.webp", imageUrls: [], category: null,
+    }} category={null} relatedArticles={[]} />
+  </MemoryRouter>);
+  assert.equal(container.querySelector("iframe"), null);
+  const cover = screen.getByRole("button", { name: "Смотреть видео" });
+  assert.ok(cover.classList.contains("aspect-video"));
+  assert.equal(container.querySelectorAll('img[src="/disc-cover.webp"]').length, 1);
+  const link = screen.getByRole("link", { name: "Открыть на RUTUBE" });
+  assert.equal(link.getAttribute("href"), publicUrl);
+  assert.ok(screen.getByText("59:40"));
+  fireEvent.click(cover);
+  const frame = screen.getByTitle(title);
+  assert.equal(frame.tagName, "IFRAME");
+  assert.equal(frame.getAttribute("src"), `https://rutube.ru/play/embed/${videoId}/?autoplay=true`);
+  assert.ok(frame.hasAttribute("allowfullscreen"));
+  assert.equal(screen.getByRole("link", { name: "Открыть на RUTUBE" }).getAttribute("href"), publicUrl);
+  assert.ok(screen.getByText("Текст выступления."));
+});
+
+test("a similar hostname cannot open an embedded player", () => {
+  const { extractBlogVideo } = require("../lib/blogVideo");
+  const markdown = "[Видео, 59:40](https://rutube.ru.example/video/5099c8eb3ee3d4a49dc75068b2e11cf5/)";
+  assert.deepEqual(extractBlogVideo(markdown), { video: null, markdown });
+});

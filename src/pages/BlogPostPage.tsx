@@ -167,8 +167,8 @@ export function BlogPostPage({
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const landscape = article.videoOrientation === "landscape";
   const { video, markdown } = extractBlogVideo(stripFirstMarkdownH1(article.bodyMd));
+  const landscape = article.videoOrientation === "landscape" || Boolean(video?.embedUrl);
   const portraitVideo = video !== null && !landscape;
   const content = stripRepeatedLead(stripMarkdownImages(markdown), article.excerpt);
   const loading = false;
@@ -180,7 +180,7 @@ export function BlogPostPage({
   const hasVideoMedia = video !== null || hasMarkdownVideo(article.bodyMd);
   const navigateGoBack = () => navigate("/blog/");
 
-  const heroImages = (hasVideoMedia && !landscape
+  const heroImages = (video?.embedUrl || (hasVideoMedia && !landscape)
     ? []
     : imageUrls.length
       ? imageUrls
