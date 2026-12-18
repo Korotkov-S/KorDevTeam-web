@@ -1,5 +1,5 @@
 import { readCrosscheck } from "../../server/traffic/report";
-import { TrafficCheck } from "./traffic-check";
+import { TrafficCheck, VkLanding } from "./traffic-check";
 import React from "react";
 import { Link, useLoaderData } from "react-router";
 
@@ -28,6 +28,7 @@ export function SeoTrafficPage({ data }: { data: Data }) {
   return <section className="space-y-6">
     <PageHeader title="Трафик и запросы" description="Поисковые показы и клики — из Яндекс Вебмастера или Google Search Console. Посетители, визиты и поведение — отдельно из Яндекс Метрики." />
     <TrafficCheck report={data.crosscheck} />
+    <VkLanding report={data.crosscheck} />
     <SearchFilters filters={data.filters} dashboard={data.dashboard} />
     <Panel title="Поисковые показатели"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard title="Показы" value={integer.format(data.dashboard.overview.impressions)} /><MetricCard title="Клики" value={integer.format(data.dashboard.overview.clicks)} /><MetricCard title="CTR" value={percent(data.dashboard.overview.ctr)} /><MetricCard title="Средняя позиция по показам" value={position(data.dashboard.overview.averagePosition)} /></div>{data.dashboard.daily.length ? <><div className="mt-5"><TrafficChart data={data.dashboard.daily} changes={[]} /></div><div className="mt-5 grid gap-6 xl:grid-cols-2"><CtrChart data={data.dashboard.daily} changes={[]} /><PositionChart data={data.dashboard.daily} changes={[]} /></div></> : <p className="mt-4 text-muted-foreground">Данных поисковых систем за период пока нет.</p>}</Panel>
     <Panel title="Органическое поведение из Яндекс Метрики"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard title="Посетители, сумма по дням" value={integer.format(data.traffic.overview.users)} /><MetricCard title="Новые посетители" value={integer.format(data.traffic.overview.newUsers)} /><MetricCard title="Визиты" value={integer.format(data.traffic.overview.visits)} /><MetricCard title="Просмотры страниц" value={integer.format(data.traffic.overview.pageviews)} /><MetricCard title="Отказы, %" value={percent(data.traffic.overview.bounceRate)} /><MetricCard title="Глубина" value={data.traffic.overview.pageDepth === null ? "—" : decimal.format(data.traffic.overview.pageDepth)} /><MetricCard title="Среднее время" value={duration(data.traffic.overview.avgVisitDurationSeconds)} note="мин:сек" /></div></Panel>

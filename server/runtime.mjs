@@ -16,6 +16,7 @@ const build = await import("../build/server/index.js");
 app.disable("x-powered-by");
 app.use(compression({ threshold: 1024 }));
 configureProxy(app);
+app.use(build.entry.module.trackVkLanding);
 app.use((req, _res, next) => {
   delete req.headers["x-kordev-client-ip"];
   delete req.headers["x-kordev-csp-nonce"];

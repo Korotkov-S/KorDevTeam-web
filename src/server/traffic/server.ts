@@ -1,3 +1,4 @@
+import { e015Counter } from "./e015";
 import { sql } from "drizzle-orm";
 import { isTeamCookie } from "../../lib/teamTraffic";
 import { getDb } from "../db/client";
@@ -51,7 +52,16 @@ let flushing = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 export function countDocument(request: Request, status: number) {
   const kind = classifyDocument(request, status);
-  if (!kind || !process.env.DATABASE_URL) return;
+  if (kind) increment(kind);
+}
+
+// Keep tagged responses separate from the general HTML counters.
+export const trackVkLanding = e015Counter((audience, result) => {
+  increment("e015_" + (audience === "browser" ? result : audience));
+});
+
+function increment(kind: string) {
+  if (!process.env.DATABASE_URL) return;
   const day = moscowDay(Date.now());
   const row = pending.get(day) ?? {};
   row[kind] = (row[kind] ?? 0) + 1;

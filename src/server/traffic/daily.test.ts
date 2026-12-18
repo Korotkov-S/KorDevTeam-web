@@ -1,10 +1,21 @@
+import { EventEmitter } from "node:events";
+import { e015Search } from "../../lib/e015";
+import type {
+  Request as ExpressRequest,
+  Response as ExpressResponse,
+} from "express";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resetTestDatabase } from "../db/testDatabase";
 import { trafficDaily } from "../db/schema";
 import { getDb } from "../db/client";
 import { TEAM_FLAG } from "../../lib/teamTraffic";
-import { classifyDocument, countDocument, flushDocuments } from "./server";
+import {
+  classifyDocument,
+  countDocument,
+  flushDocuments,
+  trackVkLanding,
+} from "./server";
 import { compareDay, googleDays, metrikaDays, yandexDays } from "./daily";
 import { readCrosscheck, storeDays } from "./report";
 import { moscowDay } from "./time";
@@ -131,6 +142,29 @@ test(
     const [server] = await getDb().select().from(trafficDaily);
     assert.deepEqual(server.counts, { web: 2, team: 1 });
     assert.equal(server.day, moscowDay(Date.now()));
+    const headers: Record<string, string> = {
+      host: "kordev.team",
+      accept: "text/html",
+      "user-agent": "Mozilla/5.0",
+    };
+    const request = {
+      path: "/",
+      originalUrl: "/" + e015Search + "&anything=discard",
+      method: "GET",
+      get: (key: string) => headers[key],
+    } as unknown as ExpressRequest;
+    const response = Object.assign(new EventEmitter(), {
+      statusCode: 200,
+      getHeader: () => "text/html",
+    });
+    trackVkLanding(request, response as unknown as ExpressResponse, () => {});
+    response.emit("finish");
+    await flushDocuments();
+    const current = await readCrosscheck();
+    assert.equal(current.vkLanding[0].counts?.html, 1);
+    assert.equal(current.vkLanding[1].counts, null);
+    const [combined] = await getDb().select().from(trafficDaily);
+    assert.deepEqual(combined.counts, { web: 2, team: 1, e015_html: 1 });
     const rows = metrikaDays({ totals: [], engines: [] }, from, to);
     await storeDays(rows);
     rows[6].counts.visits = 2;

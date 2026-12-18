@@ -15,6 +15,7 @@ import { checkMcpReady } from "./server/mcp/runtime";
 import { assertVkLeadWebhookConfig } from "./server/vk-leads/config";
 import { checkContentViewsReady } from "./server/content-views/config";
 export { createContentViewsRouter } from "./server/content-views/http";
+export { trackVkLanding } from "./server/traffic/server";
 export { canonicalizeRequest } from "./server/http/canonical";
 export { legacyProjectRedirect } from "./server/http/legacyProject";
 export { checkDatabaseReady } from "./server/db/client";

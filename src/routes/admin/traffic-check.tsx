@@ -228,3 +228,79 @@ export function TrafficCheck({ report }: { report?: Report | null }) {
     </Panel>
   );
 }
+
+export function VkLanding({ report }: { report?: Report | null }) {
+  const rows = report?.vkLanding;
+  return (
+    <Panel title="VK · IT-аутсорсинг · E015">
+      <p className="text-sm text-muted-foreground">
+        Ответы сервера по ссылке объявления за сегодня и семь прошлых дней по
+        Москве. Повторные запросы учитываются. Выдача HTML не подтверждает, что
+        человек увидел страницу.
+      </p>
+      {!rows ? (
+        <p>Сверка пока недоступна.</p>
+      ) : (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full whitespace-nowrap text-left text-sm tabular-nums">
+            <thead>
+              <tr>
+                {[
+                  "Дата",
+                  "HTML 200",
+                  "Редиректы 3xx",
+                  "Кэш 304",
+                  "Ошибки 4xx",
+                  "Ошибки 5xx",
+                  "Обрывы",
+                  "Прочие",
+                  "Команда",
+                  "Роботы",
+                  "Не определено",
+                ].map((label) => (
+                  <th key={label} scope="col" className="p-2">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ day, counts }, index) => (
+                <tr key={day} className="border-t border-border">
+                  <th scope="row" className="p-2 font-medium">
+                    {index === 0
+                      ? "Сегодня"
+                      : day.slice(5).split("-").reverse().join(".")}
+                  </th>
+                  {(
+                    [
+                      "html",
+                      "redirect",
+                      "cached",
+                      "client",
+                      "server",
+                      "aborted",
+                      "other",
+                      "team",
+                      "automated",
+                      "unknown",
+                    ] as const
+                  ).map((key) => (
+                    <td className="p-2" key={key}>
+                      {counts?.[key] ?? "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">
+        Прочерк означает отсутствие записей E015. Запросы команды, известных
+        роботов и неопознанных клиентов вынесены отдельно. Предзагрузка
+        исключена.
+      </p>
+    </Panel>
+  );
+}
