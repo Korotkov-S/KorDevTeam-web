@@ -225,6 +225,12 @@ export function createYandexWebmasterProvider(
   }
 
   return {
+    async siteHistory(from: string, to: string) {
+      const params = new URLSearchParams({ date_from: from + "T00:00:00+03:00", date_to: to + "T23:59:59+03:00" });
+      for (const name of ["TOTAL_SHOWS", "TOTAL_CLICKS"]) params.append("query_indicator", name);
+      return request(`/v4/user/${await userId()}/hosts/${encodeURIComponent(config.hostId)}/search-queries/all/history?${params}`);
+    },
+
     async check() {
       return { userId: await userId() };
     },

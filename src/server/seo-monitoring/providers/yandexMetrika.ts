@@ -85,7 +85,7 @@ function parseReport(payload: unknown, slice: ReportSlice, metricCount: number):
     let dimensionKey = "all";
     let dimensionLabel = "Весь органический трафик";
     let pagePath: string | null = null;
-    if (slice.slice === "device") {
+    if (slice.dimension === "ym:s:searchEngine" || slice.slice === "device") {
       dimensionKey = dimension?.id?.trim() || dimension?.name.toLocaleLowerCase("ru-RU") || "";
       dimensionLabel = dimension?.name ?? "";
     } else if (slice.slice === "region") {
@@ -213,6 +213,17 @@ export function createYandexMetrikaProvider(
   }
 
   return {
+    async siteVisits(from: string, to: string) {
+      const params = new URLSearchParams({ ids: String(config.counterId), date1: from, date2: to,
+        dimensions: "ym:s:date", metrics: "ym:s:visits", filters: "ym:s:isRobot=='No'",
+        accuracy: "full", lang: "ru", attribution: "last", limit: String(REPORT_LIMIT) });
+      const totals = parseReport(await request("/stat/v1/data?" + params), { slice: "overall" }, 1);
+      params.set("dimensions", "ym:s:date,ym:s:searchEngine");
+      params.set("filters", BASE_FILTER);
+      const engines = parseReport(await request("/stat/v1/data?" + params), { dimension: "ym:s:searchEngine", slice: "overall" }, 1);
+      return { totals, engines };
+    },
+
     async check() {
       const payload = await request(`/management/v1/counter/${config.counterId}`);
       if (!plainObject(payload) || !plainObject(payload.counter) || payload.counter.id !== config.counterId) {

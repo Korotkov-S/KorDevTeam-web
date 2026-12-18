@@ -156,3 +156,22 @@ test("Metrica AI report fails closed when sampled or incomplete", async () => {
     message: "seo_yandex_metrika_ai_response_incomplete",
   });
 });
+
+test("traffic crosscheck keeps the actual engine labels and refuses sampled rows", async () => {
+  const day = {name: "2026-12-14"};
+  const provider = createYandexMetrikaProvider(config, async input => {
+    const url = new URL(String(input));
+    const engine = url.searchParams.get("dimensions") === "ym:s:date,ym:s:searchEngine";
+    assert.equal(url.searchParams.get("attribution"), "last");
+    assert.match(url.searchParams.get("filters")!, /isRobot=='No'/);
+    return Response.json({...overallFixture, total_rows:engine ? 2 : 1, data: engine ? [
+      {dimensions:[day,{name:"Google",id:"google"}],metrics:[2]},
+      {dimensions:[day,{name:"Яндекс",id:"yandex"}],metrics:[1]},
+    ] : [{dimensions:[day],metrics:[5]}]});
+  });
+  const { totals, engines } = await provider.siteVisits("2026-12-11","2026-12-17");
+  assert.equal(totals[0].metrics[0],5);
+  assert.deepEqual(engines.map(row=>row.dimensionLabel),["Google","Яндекс"]);
+  const partial=createYandexMetrikaProvider(config, async()=>Response.json({...overallFixture,sampled:true}));
+  await assert.rejects(partial.siteVisits("2026-12-11","2026-12-17"), /incomplete/);
+});

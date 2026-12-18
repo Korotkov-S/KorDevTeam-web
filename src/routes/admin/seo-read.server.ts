@@ -10,7 +10,7 @@ import { adminHeaders, requestCspNonce } from "./headers";
 
 export type SeoSection = "overview" | "positions" | "traffic" | "pages" | "semantics" | "changes" | "change-detail";
 type Authenticator = Pick<AdminAuthService, "authenticate">;
-type SectionService = Pick<SeoService,
+type SectionService = { crosscheck?: () => Promise<unknown> } & Pick<SeoService,
   "getDashboard" | "getOverview" | "getTrafficReport" | "getRankControl" | "listRankChecks" |
   "listQueries" | "listPagePerformance" | "listSemanticCore" | "listChanges" | "listRecommendations"
 > &
@@ -154,7 +154,8 @@ export function createSeoSectionLoader(
           service.getTrafficReport(parsed.traffic),
           service.listQueries({ filters: parsed.search, limit: 50, cursor }),
         ]);
-        payload = { filters: parsed.ui, dashboard, traffic, queries };
+        const crosscheck = await service.crosscheck?.().catch(() => null);
+        payload = { filters: parsed.ui, dashboard, traffic, queries, crosscheck };
       } else if (section === "pages") {
         if (service.getPageControl) {
           const [control, rankControl, first] = await Promise.all([

@@ -1,3 +1,4 @@
+import { collectTraffic } from "../traffic/collect";
 import { readSeoConfig, safeSeoConfigSummary } from "./config";
 import type { SeoCollectionTarget, SeoSourceId } from "./contracts";
 import { createSeoCollector } from "./collector";
@@ -107,6 +108,10 @@ export async function runSeoCollection(
     const geo = await createGeoCollector({ origin: readGeoSiteOrigin(), repository: geoRepository }).run();
     sources.push(geo);
     failed ||= geo.status === "failed";
+  }
+  if (options.skipYandexRank && !options.source) {
+    const crosscheck = await collectTraffic(config);
+    console.info("traffic_daily_stored", crosscheck.stored);
   }
   return { sources, failed };
 }

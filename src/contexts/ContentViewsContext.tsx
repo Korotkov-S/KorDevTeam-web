@@ -1,3 +1,4 @@
+import { teamBrowser } from "../lib/teamTraffic";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useConsent } from "./ConsentContext";
@@ -10,7 +11,8 @@ type Context = { enabled: boolean; record: (entryId: string) => Promise<ViewRece
 export const ContentViewsContext = createContext<Context>({ enabled: false, record: async () => null });
 const visible = () => document.visibilityState === "visible" && !(document as Document & { prerendering?: boolean }).prerendering;
 export function ContentViewsProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
-  const { decision, restorationReady } = useConsent(); const location = useLocation();
+  const { decision: preference, restorationReady } = useConsent();
+  const decision = restorationReady && teamBrowser() ? "rejected" : preference; const location = useLocation();
   const store = useMemo(() => createViewSessionStore(), []);
   const allowed = useRef(false); allowed.current = enabled && restorationReady && decision === "accepted";
   const [controller, setController] = useState<ReturnType<typeof createContentViewsController> | null>(null);

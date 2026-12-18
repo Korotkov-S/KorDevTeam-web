@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 
 import { useConsent } from "../../contexts/ConsentContext";
 
-const actionClassName = "inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--public-blue)] bg-[var(--public-blue)] px-5 py-3 text-center text-sm font-semibold text-[var(--public-action-foreground)] transition-colors hover:bg-[var(--public-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-blue)]";
+const actionClassName = "inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--public-blue)] bg-[var(--public-blue)] px-5 py-3 text-center text-sm font-semibold text-[var(--public-action-foreground)] transition-colors hover:bg-[var(--public-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--public-blue)]";
 
 export function ConsentBanner() {
   const { decision, accept, reject, closeSettings, settingsOpen, dialogOpen } = useConsent();
@@ -50,10 +50,10 @@ export function ConsentBanner() {
     ? "Сейчас аналитика разрешена. Вы можете изменить выбор."
     : decision === "rejected"
       ? "Сейчас выбраны только необходимые функции. Вы можете изменить выбор."
-      : "Без вашего решения аналитические счётчики не загружаются.";
+      : "Без согласия сайт работает без счётчиков.";
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] p-4 sm:p-6">
+    <div className="fixed inset-x-0 bottom-0 z-[70] p-2 sm:p-4">
       <div
         ref={dialogRef}
         role="dialog"
@@ -61,15 +61,15 @@ export function ConsentBanner() {
         aria-labelledby="consent-dialog-title"
         aria-describedby="consent-dialog-description"
         onKeyDown={handleKeyDown}
-        className="mx-auto max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto rounded-[var(--public-radius-card)] border border-border bg-card p-5 text-[var(--public-ink)] shadow-2xl sm:p-7"
+        className="mx-auto max-h-[calc(100dvh-2rem)] max-w-4xl overflow-y-auto rounded-[var(--public-radius-card)] border border-border bg-card p-4 text-[var(--public-ink)] shadow-xl sm:flex sm:items-center sm:gap-5 sm:p-5"
       >
         <div className="flex items-start justify-between gap-6">
           <div>
-            <h2 id="consent-dialog-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
+            <h2 id="consent-dialog-title" className="text-base font-semibold tracking-tight">
               Настройки аналитики
             </h2>
-            <p id="consent-dialog-description" className="mt-2 max-w-2xl text-sm leading-6 text-[var(--public-subtle)] sm:text-base">
-              Только с вашего разрешения мы считаем открытия статей и кейсов за сеанс, а также используем Яндекс.Метрику и Top.Mail.Ru. К заявке можем добавить домен перехода и метки кампании. На странице рекламы IT-команды используем Вебвизор для записи прокрутки и нажатий. Поля формы скрыты. Отказ не ограничивает работу сайта.
+            <p id="consent-dialog-description" className="mt-1 max-w-2xl text-sm leading-5 text-[var(--public-subtle)] sm:text-base">
+              Яндекс.Метрика и Top.Mail.Ru помогут оценить посещаемость и источники заявок. Считаем открытия статей и кейсов. На странице рекламы IT-команды Вебвизор записывает прокрутку и нажатия. Поля скрыты.
             </p>
             <p className="mt-2 text-sm font-medium text-[var(--public-ink)]">{currentChoice}</p>
           </div>
@@ -84,7 +84,7 @@ export function ConsentBanner() {
             </button>
           ) : null}
         </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-2 sm:mt-0 sm:w-56 sm:shrink-0">
           <button type="button" data-consent-action="choice" className={actionClassName} onClick={accept}>
             Разрешить аналитику
           </button>

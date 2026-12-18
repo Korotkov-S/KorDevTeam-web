@@ -8,7 +8,8 @@ import { createHash } from 'node:crypto';
 const preMigrationTableCounts = { 'drizzle.__drizzle_migrations': '1', 'public.admin_users': '2', 'public.content_entries': '5', 'public.content_relations': '3', 'public.content_revisions': '8', 'public.mcp_tokens': '0', 'public.media_assets': '4', 'public.redirects': '2', 'public.site_settings': '1' };
 const postMigrationTableCounts = {
   ...preMigrationTableCounts,
-  'drizzle.__drizzle_migrations': '28',
+  'drizzle.__drizzle_migrations': '29',
+  'public.traffic_daily': '0',
   'public.content_view_totals': '0',
   'public.content_view_sessions': '0',
   'public.content_view_receipts': '0',
@@ -108,6 +109,7 @@ const migrationHistory = [
   { hash: createHash('sha256').update(readFileSync('drizzle/0025_content_views.sql')).digest('hex'), created_at: '1792602914145' },
   { hash: createHash('sha256').update(readFileSync('drizzle/0026_seo_competitor_matrix.sql')).digest('hex'), created_at: '1794221760232' },
   { hash: createHash('sha256').update(readFileSync('drizzle/0027_seo_competitor_ai_analysis.sql')).digest('hex'), created_at: '1794222573178' },
+  { hash: createHash('sha256').update(readFileSync('drizzle/0028_traffic_daily.sql')).digest('hex'), created_at: '1797577961251' },
 ];
 const tableCounts = postMigrationTableCounts;
 function inventoryQuery(sql, tables = tableCounts) {
