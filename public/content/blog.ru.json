@@ -9,7 +9,7 @@
     "imageUrls": [],
     "excerpt": "Практическое руководство по ИТ-консалтингу: когда нужно обследование, как проходят AS IS и TO BE и какие документы получает заказчик.",
     "date": "31 августа 2026",
-    "updatedDate": "25 сентября 2026",
+    "updatedDate": "2026-12-16T14:29:09.883Z",
     "readTime": "10 мин",
     "tags": [
       "ИТ-консалтинг",
@@ -21,7 +21,7 @@
     "mtimeMs": 1788806029712.2832,
     "category": "it-project-management",
     "relatedArticleSlugs": [
-      "government-contractors-guide",
+      "brief-external-it-team",
       "argumentation-guide",
       "business-processes-before-automation"
     ]
@@ -66,7 +66,7 @@
     "imageUrls": [],
     "excerpt": "Эксплуатационный аудит сайта после быстрых изменений с ИИ: как проверить заявки, обмен данными, доступы, восстановление и выпуск исправлений.",
     "date": "17 августа 2026",
-    "updatedDate": "2026-12-13T05:10:44.347Z",
+    "updatedDate": "2026-12-16T14:29:09.974Z",
     "readTime": "10 мин",
     "tags": [
       "Технический аудит",
@@ -79,8 +79,8 @@
     "category": "ai-for-business",
     "relatedArticleSlugs": [
       "ai-business-strategy-without-hype",
-      "krasotulya-telegram-116",
-      "business-automation-without-custom-development"
+      "1c-website-order-exchange-errors",
+      "backup-3-2-1-for-business"
     ],
     "preserveMarkdownBytes": true
   },

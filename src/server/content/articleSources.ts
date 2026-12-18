@@ -69,6 +69,14 @@ function articleCommand(source: ArticleSource) {
   });
 }
 
+// Public CMS articles can be link targets without becoming release-owned sources.
+// Their publication state is checked against the crawler snapshot in tests.
+export const cmsArticleTargets = [
+  "1c-website-order-exchange-errors",
+  "backup-3-2-1-for-business",
+  "brief-external-it-team",
+] as const;
+
 async function readMetadata(root: string): Promise<z.output<typeof articleCatalogItem>[]> {
   try {
     const raw: unknown = JSON.parse(await readFile(path.join(root, "public", "content", "blog.ru.json"), "utf8"));
@@ -76,7 +84,7 @@ async function readMetadata(root: string): Promise<z.output<typeof articleCatalo
     if (!parsed.success) throw parsed.error;
     const russian = parsed.data.filter(item => item.lang === undefined || item.lang === "ru");
     assertUnique(russian.map(item => item.slug), "article_source_duplicate_slug");
-    const catalogSlugs = new Set(russian.map(item => item.slug));
+    const catalogSlugs = new Set([...russian.map(item => item.slug), ...cmsArticleTargets]);
     for (const item of russian) {
       const related = item.relatedArticleSlugs;
       if (

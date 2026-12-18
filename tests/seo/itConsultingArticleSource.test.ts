@@ -17,7 +17,8 @@ test("IT consulting guide defines scope, deliverables and a decision-ready roadm
   assert.equal(record.seoTitle, "ИТ-консалтинг: этапы и результат для бизнеса");
   assert.equal(record.seoDescription, "Что такое ИТ-консалтинг, когда он нужен бизнесу, как проходит обследование и какие результаты получает заказчик: процессы, варианты решений, требования и дорожная карта.");
   assert.equal(record.date, "31 августа 2026");
-  assert.equal(record.updatedDate, "25 сентября 2026");
+  assert.equal(record.updatedDate, "2026-12-16T14:29:09.883Z");
+  assert.deepEqual(record.relatedArticleSlugs, ["brief-external-it-team", "argumentation-guide", "business-processes-before-automation"]);
   assert.equal(record.readTime, "10 мин");
   assert.equal(record.coverUrl, "");
   assert.deepEqual(record.imageUrls, []);
