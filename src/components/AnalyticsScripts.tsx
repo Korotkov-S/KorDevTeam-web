@@ -1,3 +1,4 @@
+import { teamBrowser } from "../lib/teamTraffic";
 import { useEffect } from "react";
 
 import { useConsent } from "../contexts/ConsentContext";
@@ -12,7 +13,8 @@ import {
 const owners = new WeakMap<Document, symbol>();
 
 export function AnalyticsScripts({ path }: { path?: string } = {}): null {
-  const { decision, restorationReady } = useConsent();
+  const { decision: preference, restorationReady } = useConsent();
+  const decision = restorationReady && teamBrowser() ? "rejected" : preference;
 
   useEffect(() => {
     const ownerDocument = document;
@@ -37,7 +39,7 @@ export function AnalyticsScripts({ path }: { path?: string } = {}): null {
     if (!restorationReady || decision !== "accepted") return;
     const restore = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
-      if (readStoredConsent() !== "accepted") { setAnalyticsConsent(document, false); return; }
+      if (teamBrowser() || readStoredConsent() !== "accepted") { setAnalyticsConsent(document, false); return; }
       trackPublicPageView({ path: window.location.pathname, restored: true });
     };
     window.addEventListener("pageshow", restore);

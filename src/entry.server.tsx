@@ -1,3 +1,4 @@
+import { countDocument } from "./server/traffic/server";
 import { Readable } from "node:stream";
 import { createHtmlResponseStream } from "./server/http/htmlStream";
 import type { AppLoadContext, EntryContext } from "react-router";
@@ -62,6 +63,7 @@ export default function handleRequest(
       {
         onAllReady() {
           shellRendered = true;
+          countDocument(request, responseStatusCode);
           const body = createHtmlResponseStream();
           responseHeaders.set("Content-Type", "text/html");
           if (!responseHeaders.has("Cache-Control")) responseHeaders.set("Cache-Control", "no-cache");

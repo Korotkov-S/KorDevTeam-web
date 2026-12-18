@@ -1,3 +1,5 @@
+import { readCrosscheck } from "../../server/traffic/report";
+import { TrafficCheck } from "./traffic-check";
 import React from "react";
 import { Link, useLoaderData } from "react-router";
 
@@ -10,10 +12,10 @@ import { decimal, duration, formatDate, integer, MetricCard, PageHeader, Panel, 
 
 type QueryRow = { id: string; queryText: string; targetPath: string | null; impressions: number; clicks: number;
   ctr: number | null; averagePosition: number | null };
-type Data = { filters: SeoFilters; dashboard: SearchDashboard; traffic: TrafficReport;
+type Data = { crosscheck?: Awaited<ReturnType<typeof readCrosscheck>> | null; filters: SeoFilters; dashboard: SearchDashboard; traffic: TrafficReport;
   queries: { items: QueryRow[]; nextCursor: string | null } };
 
-export const loader = (args: Parameters<ReturnType<typeof createSeoSectionLoader>>[0]) => createSeoSectionLoader("traffic", getAdminAuthService(), getSeoMonitoringService())(args);
+export const loader = (args: Parameters<ReturnType<typeof createSeoSectionLoader>>[0]) => createSeoSectionLoader("traffic", getAdminAuthService(), { ...getSeoMonitoringService(), crosscheck: () => readCrosscheck() })(args);
 export const headers = adminRouteHeaders;
 export function meta() { return [{ title: "Трафик и запросы SEO | KorDevTeam" }]; }
 
@@ -25,6 +27,7 @@ function TrafficBreakdown({ rows, dimension }: { rows: TrafficDimension[]; dimen
 export function SeoTrafficPage({ data }: { data: Data }) {
   return <section className="space-y-6">
     <PageHeader title="Трафик и запросы" description="Поисковые показы и клики — из Яндекс Вебмастера или Google Search Console. Посетители, визиты и поведение — отдельно из Яндекс Метрики." />
+    <TrafficCheck report={data.crosscheck} />
     <SearchFilters filters={data.filters} dashboard={data.dashboard} />
     <Panel title="Поисковые показатели"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard title="Показы" value={integer.format(data.dashboard.overview.impressions)} /><MetricCard title="Клики" value={integer.format(data.dashboard.overview.clicks)} /><MetricCard title="CTR" value={percent(data.dashboard.overview.ctr)} /><MetricCard title="Средняя позиция по показам" value={position(data.dashboard.overview.averagePosition)} /></div>{data.dashboard.daily.length ? <><div className="mt-5"><TrafficChart data={data.dashboard.daily} changes={[]} /></div><div className="mt-5 grid gap-6 xl:grid-cols-2"><CtrChart data={data.dashboard.daily} changes={[]} /><PositionChart data={data.dashboard.daily} changes={[]} /></div></> : <p className="mt-4 text-muted-foreground">Данных поисковых систем за период пока нет.</p>}</Panel>
     <Panel title="Органическое поведение из Яндекс Метрики"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard title="Посетители, сумма по дням" value={integer.format(data.traffic.overview.users)} /><MetricCard title="Новые посетители" value={integer.format(data.traffic.overview.newUsers)} /><MetricCard title="Визиты" value={integer.format(data.traffic.overview.visits)} /><MetricCard title="Просмотры страниц" value={integer.format(data.traffic.overview.pageviews)} /><MetricCard title="Отказы, %" value={percent(data.traffic.overview.bounceRate)} /><MetricCard title="Глубина" value={data.traffic.overview.pageDepth === null ? "—" : decimal.format(data.traffic.overview.pageDepth)} /><MetricCard title="Среднее время" value={duration(data.traffic.overview.avgVisitDurationSeconds)} note="мин:сек" /></div></Panel>

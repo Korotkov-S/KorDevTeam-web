@@ -156,6 +156,15 @@ export function createGoogleSearchConsoleProvider(
   }
 
   return {
+    async hourlyWeb(from: string, to: string) {
+      const token = await accessToken();
+      return requestJson(
+        `${SEARCH_CONSOLE_ORIGIN}/webmasters/v3/sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`,
+        { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify({ startDate: from, endDate: to, dimensions: ["hour"], type: "web",
+            dataState: "hourly_all", rowLimit: PAGE_LIMIT }) }, "api");
+    },
+
     async check() {
       await accessToken();
       return { siteUrl: config.siteUrl };

@@ -49,6 +49,7 @@ const databaseTest = TEST_DATABASE_URL ? test : test.skip;
 
 async function dropRecentReleaseSchema(db: ReturnType<typeof createDb>) {
   // Historical-upgrade fixtures replay every later migration.
+  await db.execute(sql`DROP TABLE traffic_daily`);
   await db.execute(sql`DROP TABLE seo_competitor_reports`);
   await db.execute(sql`ALTER TABLE seo_rank_checks DROP COLUMN serp`);
   await db.execute(sql`DROP TABLE content_view_receipts, content_view_totals, content_view_sessions, content_view_rate_limits`);

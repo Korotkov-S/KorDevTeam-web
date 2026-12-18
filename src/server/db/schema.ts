@@ -2081,3 +2081,13 @@ export const schema = {
   adVkDailyMetrics,
   adVkExperimentLinks,
 };
+
+// Aggregate counters only. Never store a client ID, URL, network address or request headers.
+export const trafficDaily = pgTable("traffic_daily", {
+  day: date("day").notNull(),
+  source: text("source").notNull(),
+  counts: jsonb("counts").$type<Record<string, number>>().notNull(),
+  provisional: boolean("provisional").notNull().default(false),
+  firstAt: timestamp("first_at", { withTimezone: true }).notNull().defaultNow(),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [primaryKey({ columns: [table.day, table.source] })]);
